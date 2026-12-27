@@ -1,0 +1,37 @@
+name: Daily Live Football Data Sync (ESPN -> Supabase)
+
+on:
+  schedule:
+    # Todos os dias às 06:00 horário de Brasília (09:00 UTC)
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Fetch live 2026/27 stats from ESPN Core API
+        run: python scripts/sync_espn_live.py
+
+      - name: Commit & push updated league JSONs
+        run: |
+          git config user.name "fut-salv-es-bot"
+          git config user.email "bot@fut.salv.es"
+          git add public/data/
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore(data): daily live football stats sync" && git push)
+
+      - name: Sync fresh dataset to Supabase Postgres
+        run: |
+          curl -sf -X POST "https://jesweybsaqikqvgqbdjs.supabase.co/functions/v1/sync-players" \
+            -H "x-sync-token: fut-salv-es-sync-2026"

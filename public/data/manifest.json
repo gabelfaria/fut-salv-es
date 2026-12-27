@@ -1,54 +1,55 @@
 {
-  "updatedAt": "2026-12-27T13:20:34.260Z",
-  "totalPlayers": 2536,
+  "updatedAt": "2026-12-27T13:37:26.026230+00:00",
+  "source": "ESPN Live Core API (Opta)",
+  "totalPlayers": 3713,
   "leagues": [
     {
       "name": "Brasileirão Série A",
       "slug": "brasileirao-serie-a",
       "url": "leagues/brasileirao-serie-a.json",
-      "count": 24
+      "count": 546
     },
     {
       "name": "Brasileirão Série B",
       "slug": "brasileirao-serie-b",
       "url": "leagues/brasileirao-serie-b.json",
-      "count": 5
-    },
-    {
-      "name": "Bundesliga",
-      "slug": "bundesliga",
-      "url": "leagues/bundesliga.json",
-      "count": 441
-    },
-    {
-      "name": "La Liga",
-      "slug": "la-liga",
-      "url": "leagues/la-liga.json",
-      "count": 531
+      "count": 550
     },
     {
       "name": "Liga Argentina",
       "slug": "liga-argentina",
       "url": "leagues/liga-argentina.json",
-      "count": 7
-    },
-    {
-      "name": "Ligue 1",
-      "slug": "ligue-1",
-      "url": "leagues/ligue-1.json",
-      "count": 464
+      "count": 407
     },
     {
       "name": "Premier League",
       "slug": "premier-league",
       "url": "leagues/premier-league.json",
-      "count": 506
+      "count": 444
+    },
+    {
+      "name": "La Liga",
+      "slug": "la-liga",
+      "url": "leagues/la-liga.json",
+      "count": 469
     },
     {
       "name": "Serie A (Itália)",
       "slug": "serie-a-italia",
       "url": "leagues/serie-a-italia.json",
-      "count": 558
+      "count": 481
+    },
+    {
+      "name": "Bundesliga",
+      "slug": "bundesliga",
+      "url": "leagues/bundesliga.json",
+      "count": 407
+    },
+    {
+      "name": "Ligue 1",
+      "slug": "ligue-1",
+      "url": "leagues/ligue-1.json",
+      "count": 409
     }
   ]
 }
