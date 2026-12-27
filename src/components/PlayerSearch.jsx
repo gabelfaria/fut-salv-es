@@ -40,7 +40,7 @@ export default function PlayerSearch({ players, onSelectPlayer, placeholder = 'B
             setOpen(true)
           }}
           placeholder={placeholder}
-          className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-100"
+          className="w-full rounded-[2px] border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-[#2c3545] dark:bg-slate-900/90 dark:text-slate-100"
         />
         {query && (
           <button
@@ -55,7 +55,7 @@ export default function PlayerSearch({ players, onSelectPlayer, placeholder = 'B
       </div>
 
       {open && (
-        <div className="absolute left-0 right-0 top-full z-40 mt-1.5 max-h-80 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-2xl dark:border-slate-800 dark:bg-[#0f1623]">
+        <div className="absolute left-0 right-0 top-full z-40 mt-1.5 max-h-80 overflow-y-auto rounded-[2px] border border-slate-200 bg-white p-1.5 shadow-2xl dark:border-[#2c3545] dark:bg-[#141922]">
           {results.length === 0 ? (
             <div className="px-3 py-4 text-center text-sm text-slate-500">
               Nenhum jogador ou equipe encontrado.

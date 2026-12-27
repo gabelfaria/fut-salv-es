@@ -1,25 +1,19 @@
 import React from 'react'
 
-export default function BrandLogo({ compact = false }) {
+export default function BrandLogo() {
   return (
-    <div className="flex items-center gap-2.5 select-none">
-      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl brand-gradient shadow-lg shadow-emerald-500/20">
-        <svg viewBox="0 0 24 24" className="h-5 w-5 text-slate-950" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 7v5l3 2" />
-          <path d="M7.5 16.5L10 14" />
-        </svg>
+    <div className="flex items-center gap-2 select-none">
+      <div className="flex h-6 w-6 items-center justify-center rounded-[2px] bg-[#16a34a] text-[11px] font-black tracking-tighter text-white border border-emerald-400/50">
+        FS
       </div>
-      {!compact && (
-        <div className="flex flex-col leading-none">
-          <span className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
-            fut.<span className="brand-text-gradient">salv.es</span>
-          </span>
-          <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-            Analytics &amp; Scout
-          </span>
-        </div>
-      )}
+      <div className="flex items-baseline gap-1.5 leading-none">
+        <span className="font-mono-num text-sm font-black tracking-tight text-white">
+          FUT.<span className="text-emerald-400">SALV.ES</span>
+        </span>
+        <span className="hidden text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400 xl:inline">
+          SCOUT SYSTEM
+        </span>
+      </div>
     </div>
   )
 }

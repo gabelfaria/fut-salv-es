@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import {
-  Home,
+  LayoutDashboard,
   UserCheck,
   Trophy,
   GitCompareArrows,
@@ -12,18 +12,17 @@ import {
   Moon,
   Menu,
   X,
-  Filter,
 } from 'lucide-react'
 import BrandLogo from './BrandLogo.jsx'
 
 export const NAV_ITEMS = [
-  { id: 'home', label: 'Início', icon: Home },
-  { id: 'profile', label: 'Playercard', icon: UserCheck },
-  { id: 'ranking', label: 'Ranking', icon: Trophy },
-  { id: 'compare', label: 'Comparar', icon: GitCompareArrows },
-  { id: 'charts', label: 'Gráficos', icon: BarChart3 },
-  { id: 'scout', label: 'Scout', icon: Radar },
-  { id: 'favorites', label: 'Favoritos & Prancheta', icon: Star },
+  { id: 'home', label: 'COCKPIT', icon: LayoutDashboard },
+  { id: 'ranking', label: 'RANKING', icon: Trophy },
+  { id: 'compare', label: 'COMPARAR', icon: GitCompareArrows },
+  { id: 'charts', label: 'GRÁFICOS', icon: BarChart3 },
+  { id: 'scout', label: 'SCOUT', icon: Radar },
+  { id: 'profile', label: 'CARD PNG', icon: UserCheck },
+  { id: 'favorites', label: 'PRANCHETA', icon: Star },
 ]
 
 export default function Layout({
@@ -46,58 +45,62 @@ export default function Layout({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#090d14] dark:text-slate-100">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl dark:border-slate-800/80 dark:bg-[#090d14]/85">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
+    <div className="min-h-screen bg-[#dfe4ec] text-slate-900 dark:bg-[#0d1016] dark:text-slate-100">
+      {/* Compact Broadcast / Console Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-[#2c3545] bg-[#141922] text-slate-100">
+        <div className="mx-auto flex max-w-[1560px] items-center justify-between gap-2 px-3 py-1.5 sm:px-4">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden dark:text-slate-300 dark:hover:bg-slate-800"
-              aria-label="Abrir menu"
+              className="rounded-[2px] border border-[#2d3748] p-1 text-slate-300 hover:bg-[#1f2735] lg:hidden"
+              aria-label="Menu"
             >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
             <button type="button" onClick={() => onNavigate('home')} className="text-left">
               <BrandLogo />
             </button>
           </div>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-1 lg:flex">
+          {/* L1 / R1 Style Console Tabs */}
+          <nav className="hidden items-center gap-0.5 lg:flex">
+            <span className="mr-1 rounded-[2px] border border-[#3b475e] bg-[#202736] px-1.5 py-0.5 font-mono-num text-[9px] font-black text-slate-400">
+              L1
+            </span>
             {NAV_ITEMS.map((item) => {
-              const Icon = item.icon
               const active = activeTab === item.id
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => onNavigate(item.id)}
-                  className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                  className={`rounded-[2px] border px-2.5 py-1 font-mono-num text-[11px] font-bold tracking-wide transition ${
                     active
-                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'
+                      ? 'border-emerald-400 bg-[#16a34a] text-white'
+                      : 'border-transparent bg-transparent text-slate-400 hover:border-[#2e384b] hover:bg-[#1c2330] hover:text-slate-100'
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
-                  <span>{item.label}</span>
+                  {item.label}
                 </button>
               )
             })}
+            <span className="ml-1 rounded-[2px] border border-[#3b475e] bg-[#202736] px-1.5 py-0.5 font-mono-num text-[9px] font-black text-slate-400">
+              R1
+            </span>
           </nav>
 
-          {/* Actions */}
-          <div className="flex items-center gap-2">
+          {/* Right Controls */}
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={onOpenImport}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-600 transition hover:bg-emerald-500/20 dark:text-emerald-400"
+              className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#3a465c] bg-[#1e2533] px-2.5 py-1 font-mono-num text-[10px] font-bold uppercase tracking-wider text-slate-200 hover:border-emerald-500 hover:text-emerald-400"
             >
-              <Upload className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Importar / Convidado</span>
+              <Upload className="h-3 w-3" />
+              <span className="hidden sm:inline">Base / CSV</span>
               {guestCount > 0 && (
-                <span className="rounded-full bg-emerald-500 px-1.5 py-0.2 text-[10px] text-slate-950">
+                <span className="rounded-[2px] bg-emerald-500 px-1 text-[9px] font-black text-slate-950">
                   +{guestCount}
                 </span>
               )}
@@ -105,20 +108,18 @@ export default function Layout({
             <button
               type="button"
               onClick={onToggleTheme}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700"
-              title={isDark ? 'Alternar para Tema Claro' : 'Alternar para Tema Escuro'}
-              aria-label="Alternar tema"
+              className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-[#3a465c] bg-[#1e2533] text-slate-300 hover:border-slate-400 hover:text-white"
+              title={isDark ? 'Modo Claro (Aço Prata)' : 'Modo Escuro (Grafite)'}
             >
-              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             </button>
           </div>
         </div>
 
         {/* Mobile Nav */}
         {mobileMenuOpen && (
-          <nav className="grid grid-cols-2 gap-1.5 border-t border-slate-200 bg-white p-3 lg:hidden dark:border-slate-800 dark:bg-[#0d131f]">
+          <nav className="grid grid-cols-3 gap-1 border-t border-[#2c3545] bg-[#11151d] p-2 lg:hidden">
             {NAV_ITEMS.map((item) => {
-              const Icon = item.icon
               const active = activeTab === item.id
               return (
                 <button
@@ -128,34 +129,29 @@ export default function Layout({
                     onNavigate(item.id)
                     setMobileMenuOpen(false)
                   }}
-                  className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-semibold ${
+                  className={`rounded-[2px] border px-2 py-1.5 font-mono-num text-[10px] font-bold ${
                     active
-                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                      : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                      ? 'border-emerald-400 bg-[#16a34a] text-white'
+                      : 'border-[#252e3d] bg-[#181e29] text-slate-300'
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
-                  <span>{item.label}</span>
+                  {item.label}
                 </button>
               )
             })}
           </nav>
         )}
 
-        {/* Global Filters Strip */}
-        <div className="border-t border-slate-200/70 bg-slate-100/70 dark:border-slate-800/70 dark:bg-[#0c121d]/90">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="hidden items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 sm:inline-flex">
-                <Filter className="h-3 w-3" /> Filtros:
-              </span>
-
+        {/* Dense Telemetry Filter Strip */}
+        <div className="border-t border-[#232b3a] bg-[#1b222e]">
+          <div className="mx-auto flex max-w-[1560px] flex-wrap items-center justify-between gap-1.5 px-3 py-1.5 sm:px-4">
+            <div className="flex flex-wrap items-center gap-1.5">
               <select
                 value={filters.liga}
                 onChange={(e) => onChangeFilters({ ...filters, liga: e.target.value })}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                className="rounded-[2px] border border-[#364154] bg-[#111620] px-2 py-1 text-[11px] font-bold text-slate-100 focus:border-emerald-500 focus:outline-none"
               >
-                <option value="Todas">Todas as Ligas</option>
+                <option value="Todas">TODAS AS LIGAS ({leagues.length})</option>
                 {leagues.map((l) => (
                   <option key={l} value={l}>{l}</option>
                 ))}
@@ -164,87 +160,77 @@ export default function Layout({
               <select
                 value={filters.temporada}
                 onChange={(e) => onChangeFilters({ ...filters, temporada: e.target.value })}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                className="rounded-[2px] border border-[#364154] bg-[#111620] px-2 py-1 font-mono-num text-[11px] font-bold text-slate-100 focus:border-emerald-500 focus:outline-none"
               >
-                <option value="Todas">Todas Temporadas</option>
+                <option value="Todas">TEMP: TODAS</option>
                 {seasons.map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
               </select>
 
-              {/* Toggle Total / Por 90 */}
-              <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900">
+              {/* Por 90' / Totais */}
+              <div className="inline-flex border border-[#364154] bg-[#111620]">
                 <button
                   type="button"
                   onClick={() => onChangeFilters({ ...filters, mode: 'per90' })}
-                  className={`rounded-md px-2.5 py-0.5 text-xs font-bold transition ${
-                    filters.mode === 'per90'
-                      ? 'bg-emerald-500 text-slate-950'
-                      : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  className={`px-2 py-1 font-mono-num text-[10px] font-bold ${
+                    filters.mode === 'per90' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  Por 90&apos;
+                  POR 90&apos;
                 </button>
                 <button
                   type="button"
                   onClick={() => onChangeFilters({ ...filters, mode: 'total' })}
-                  className={`rounded-md px-2.5 py-0.5 text-xs font-bold transition ${
-                    filters.mode === 'total'
-                      ? 'bg-emerald-500 text-slate-950'
-                      : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  className={`border-l border-[#364154] px-2 py-1 font-mono-num text-[10px] font-bold ${
+                    filters.mode === 'total' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  Totais
+                  TOTAIS
                 </button>
               </div>
 
-              {/* Toggle >= 40% min */}
-              <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900">
+              {/* >=40% min */}
+              <div className="inline-flex border border-[#364154] bg-[#111620]">
                 <button
                   type="button"
                   onClick={() => onChangeFilters({ ...filters, minFilter: '40' })}
-                  className={`rounded-md px-2.5 py-0.5 text-xs font-bold transition ${
-                    filters.minFilter === '40'
-                      ? 'bg-cyan-500 text-slate-950'
-                      : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  className={`px-2 py-1 font-mono-num text-[10px] font-bold ${
+                    filters.minFilter === '40' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  ≥40% min
+                  ≥40% MIN
                 </button>
                 <button
                   type="button"
                   onClick={() => onChangeFilters({ ...filters, minFilter: 'all' })}
-                  className={`rounded-md px-2.5 py-0.5 text-xs font-bold transition ${
-                    filters.minFilter === 'all'
-                      ? 'bg-cyan-500 text-slate-950'
-                      : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  className={`border-l border-[#364154] px-2 py-1 font-mono-num text-[10px] font-bold ${
+                    filters.minFilter === 'all' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  Todos
+                  TODOS
                 </button>
               </div>
 
-              {/* Escopo do Percentil */}
               <select
                 value={filters.scope}
                 onChange={(e) => onChangeFilters({ ...filters, scope: e.target.value })}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                title="Base de comparação dos percentis"
+                className="rounded-[2px] border border-[#364154] bg-[#111620] px-2 py-1 text-[11px] font-bold text-slate-200 focus:border-emerald-500 focus:outline-none"
               >
-                <option value="global">Percentil: Todas as Ligas</option>
-                <option value="league">Percentil: Mesma Liga</option>
+                <option value="global">PERCENTIL: GLOBAL</option>
+                <option value="league">PERCENTIL: MESMA LIGA</option>
               </select>
             </div>
 
-            <div className="flex items-center gap-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex items-center gap-2 font-mono-num text-[10px] text-slate-400">
               {sourceLabel && (
-                <span className="hidden rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-600 md:inline-flex items-center gap-1.5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
-                  <span className={`h-1.5 w-1.5 rounded-full ${loadingData ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400'}`} />
-                  {loadingData ? 'Carregando...' : sourceLabel}
+                <span className="hidden items-center gap-1 border border-[#334055] bg-[#111620] px-1.5 py-0.5 font-bold uppercase text-slate-300 sm:inline-flex">
+                  <span className={`h-1.5 w-1.5 ${loadingData ? 'bg-amber-400' : 'bg-emerald-500'}`} />
+                  {loadingData ? 'SYNC...' : sourceLabel}
                 </span>
               )}
               <span>
-                Exibindo <span className="font-mono-num font-bold text-slate-900 dark:text-white">{totalFiltered}</span> de {totalAll} jogadores
+                ATLETAS: <strong className="text-white">{totalFiltered}</strong> / {totalAll}
               </span>
             </div>
           </div>
@@ -252,14 +238,9 @@ export default function Layout({
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-[1560px] px-2.5 py-3 sm:px-4">
         {children}
       </main>
-
-      {/* Footer */}
-      <footer className="mt-10 border-t border-slate-200/70 py-6 text-center text-xs text-slate-500 dark:border-slate-800/70 dark:text-slate-500">
-        <span className="font-bold text-slate-700 dark:text-slate-300">fut.salv.es</span> — Plataforma de Estatísticas Avançadas, Scout e Análise Tática • Dados processados 100% no navegador
-      </footer>
     </div>
   )
 }

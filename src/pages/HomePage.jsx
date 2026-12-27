@@ -1,251 +1,754 @@
-import React, { useMemo } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import {
-  Trophy,
-  GitCompareArrows,
-  BarChart3,
   Radar,
-  Star,
-  UserCheck,
-  ArrowRight,
-  Flame,
-  Sparkles,
-  Upload,
-} from 'lucide-react'
-import PlayerSearch from '../components/PlayerSearch.jsx'
-import { PercentileBadge, PositionBadge } from '../components/PercentileBadge.jsx'
-import { formatMetricValue, getOverallStyle } from '../utils/statsEngine.js'
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  ResponsiveContainer,
+  Tooltip,
+} from 'recharts'
+import { Download, Star, Search, X, Check, Users, GitCompareArrows } from 'lucide-react'
+import {
+  getFingerprintForPosition,
+  METRIC_MAP,
+  POSITIONS,
+  POSITION_MAP,
+} from '../data/metrics.js'
+import {
+  findPlayerTwins,
+  formatMetricValue,
+  getPercentileColor,
+  getStrengthsAndWeaknesses,
+  normalizeText,
+} from '../utils/statsEngine.js'
+import { exportElementAsPng } from '../utils/exportImage.js'
+import { FormArrow, PercentileBadge, PositionBadge } from '../components/PercentileBadge.jsx'
 
-const LEADER_CARDS = [
-  { key: 'gols', title: 'Gols', icon: Flame, accent: 'from-rose-500/20 to-orange-500/5 border-rose-500/30' },
-  { key: 'assistencias', title: 'Assistências', icon: Sparkles, accent: 'from-cyan-500/20 to-blue-500/5 border-cyan-500/30' },
-  { key: 'chancesCriadas', title: 'Chances Criadas', icon: BarChart3, accent: 'from-emerald-500/20 to-teal-500/5 border-emerald-500/30' },
-  { key: 'driblesCertos', title: 'Dribles Certos', icon: Trophy, accent: 'from-amber-500/20 to-yellow-500/5 border-amber-500/30' },
-]
+const PITCH_FORMATIONS = {
+  '4-3-3': [
+    { pos: 'GOL', x: 8, y: 50 },
+    { pos: 'LAT', x: 24, y: 16 },
+    { pos: 'ZAG', x: 21, y: 38 },
+    { pos: 'ZAG', x: 21, y: 62 },
+    { pos: 'LAT', x: 24, y: 84 },
+    { pos: 'VOL', x: 42, y: 50 },
+    { pos: 'MEI', x: 52, y: 28 },
+    { pos: 'MEI', x: 52, y: 72 },
+    { pos: 'PON', x: 76, y: 18 },
+    { pos: 'ATA', x: 82, y: 50 },
+    { pos: 'PON', x: 76, y: 82 },
+  ],
+  '4-4-2': [
+    { pos: 'GOL', x: 8, y: 50 },
+    { pos: 'LAT', x: 24, y: 15 },
+    { pos: 'ZAG', x: 21, y: 38 },
+    { pos: 'ZAG', x: 21, y: 62 },
+    { pos: 'LAT', x: 24, y: 85 },
+    { pos: 'PON', x: 48, y: 16 },
+    { pos: 'VOL', x: 44, y: 40 },
+    { pos: 'MEI', x: 44, y: 60 },
+    { pos: 'PON', x: 48, y: 84 },
+    { pos: 'ATA', x: 78, y: 36 },
+    { pos: 'ATA', x: 78, y: 64 },
+  ],
+  '3-5-2': [
+    { pos: 'GOL', x: 8, y: 50 },
+    { pos: 'ZAG', x: 22, y: 26 },
+    { pos: 'ZAG', x: 19, y: 50 },
+    { pos: 'ZAG', x: 22, y: 74 },
+    { pos: 'LAT', x: 46, y: 12 },
+    { pos: 'VOL', x: 40, y: 36 },
+    { pos: 'VOL', x: 40, y: 64 },
+    { pos: 'MEI', x: 56, y: 50 },
+    { pos: 'LAT', x: 46, y: 88 },
+    { pos: 'ATA', x: 80, y: 36 },
+    { pos: 'ATA', x: 80, y: 64 },
+  ],
+}
 
-const SHORTCUTS = [
-  { id: 'profile', title: 'Playercard', desc: 'Impressão digital, pontos fortes e card PNG', icon: UserCheck, color: 'text-emerald-400 bg-emerald-500/15' },
-  { id: 'ranking', title: 'Ranking', desc: 'Tabela ordenável por qualquer métrica', icon: Trophy, color: 'text-amber-400 bg-amber-500/15' },
-  { id: 'compare', title: 'Comparar', desc: 'Radar sobreposto entre 2 jogadores ou times', icon: GitCompareArrows, color: 'text-cyan-400 bg-cyan-500/15' },
-  { id: 'charts', title: 'Gráficos', desc: 'Dispersão, Venn, Gêmeo e Único', icon: BarChart3, color: 'text-violet-400 bg-violet-500/15' },
-  { id: 'scout', title: 'Scout', desc: 'Filtro avançado por idade, liga e percentis', icon: Radar, color: 'text-rose-400 bg-rose-500/15' },
-  { id: 'favorites', title: 'Favoritos & Prancheta', desc: 'Pastas salvas e campo tático interativo', icon: Star, color: 'text-yellow-400 bg-yellow-500/15' },
-]
+const DOT_COLORS = {
+  GOL: '#f59e0b',
+  ZAG: '#3b82f6',
+  LAT: '#38bdf8',
+  VOL: '#22c55e',
+  MEI: '#4ade80',
+  PON: '#f87171',
+  ATA: '#ef4444',
+}
 
-export default function HomePage({ players, mode, onSelectPlayer, onNavigate, onOpenImport }) {
-  const leaders = useMemo(() => {
-    return LEADER_CARDS.map((card) => {
-      const sorted = [...players].sort(
-        (a, b) => (b.displayValues?.[card.key] ?? 0) - (a.displayValues?.[card.key] ?? 0)
-      )
-      return {
-        ...card,
-        top3: sorted.slice(0, 3),
-      }
-    })
-  }, [players])
+function getHexagonStats(player) {
+  if (!player) return []
+  const p = player.percentiles || {}
+  const avg = (...keys) => Math.round(keys.reduce((s, k) => s + (p[k] ?? 50), 0) / keys.length)
+  if (player.posicao === 'GOL') {
+    return [
+      { axis: 'DEF', val: avg('defesasTotais', 'aproveitamentoDefesaPct') },
+      { axis: 'DIF', val: avg('defesasDificeis', 'golsEvitados') },
+      { axis: 'PAS', val: avg('acertoPassePct', 'passesProgressivos') },
+      { axis: 'AER', val: p.duelosAereosPct ?? 50 },
+      { axis: 'REC', val: avg('recuperacoes', 'rebatidas') },
+      { axis: 'DIS', val: p.faltasCometidas ?? 50 },
+    ]
+  }
+  return [
+    { axis: 'ATA', val: avg('gols', 'xg', 'finalizacoesNoAlvo') },
+    { axis: 'CRI', val: avg('assistencias', 'xa', 'chancesCriadas') },
+    { axis: 'PAS', val: avg('passesProgressivos', 'acertoPassePct') },
+    { axis: 'DEF', val: avg('desarmes', 'interceptacoes', 'bloqueios') },
+    { axis: 'DRI', val: avg('driblesCertos', 'conducoesProgressivas') },
+    { axis: 'FIS', val: avg('duelosAereosPct', 'pressoes', 'recuperacoes') },
+  ]
+}
 
-  const topOverall = useMemo(() => {
-    return [...players].sort((a, b) => b.overall - a.overall).slice(0, 6)
-  }, [players])
+export default function HomePage({
+  players,
+  mode,
+  scope,
+  isDark,
+  selectedPlayerId,
+  onSelectPlayerId,
+  favorites,
+  onToggleFavorite,
+  onComparePair,
+  onOpenFullCard,
+}) {
+  const dossierRef = useRef(null)
+  const [formation, setFormation] = useState('4-3-3')
+  const [posFilter, setPosFilter] = useState('Todas')
+  const [searchText, setSearchText] = useState('')
+  const [sortBy, setSortBy] = useState('overall')
+  const [compareId, setCompareId] = useState('')
+  const [exporting, setExporting] = useState(false)
+  const [exportedOk, setExportedOk] = useState(false)
+
+  const rosterList = useMemo(() => {
+    const q = normalizeText(searchText.trim())
+    return players
+      .filter((p) => {
+        if (posFilter !== 'Todas' && p.posicao !== posFilter) return false
+        if (q && !normalizeText(`${p.nome} ${p.time} ${p.liga} ${p.nacionalidade}`).includes(q)) return false
+        return true
+      })
+      .sort((a, b) => {
+        if (sortBy === 'overall') return b.overall - a.overall
+        if (sortBy === 'minutos') return b.minutos - a.minutos
+        return (b.displayValues?.[sortBy] ?? 0) - (a.displayValues?.[sortBy] ?? 0)
+      })
+  }, [players, posFilter, searchText, sortBy])
+
+  const selected = useMemo(() => {
+    return players.find((p) => p.id === selectedPlayerId) || rosterList[0] || players[0] || null
+  }, [players, selectedPlayerId, rosterList])
+
+  const compared = useMemo(() => {
+    if (!compareId) return null
+    return players.find((p) => p.id === compareId) || null
+  }, [players, compareId])
+
+  const radarData = useMemo(() => {
+    if (!selected) return []
+    const hexA = getHexagonStats(selected)
+    const hexB = compared ? getHexagonStats(compared) : null
+    return hexA.map((item, idx) => ({
+      axis: item.axis,
+      A: item.val,
+      B: hexB ? hexB[idx]?.val ?? 50 : 50,
+    }))
+  }, [selected, compared])
+
+  const fingerprint = useMemo(() => {
+    if (!selected) return {}
+    return getFingerprintForPosition(selected.posicao)
+  }, [selected])
+
+  const { strengths, weaknesses } = useMemo(() => {
+    if (!selected) return { strengths: [], weaknesses: [] }
+    return getStrengthsAndWeaknesses(selected)
+  }, [selected])
+
+  const twins = useMemo(() => {
+    if (!selected) return []
+    return findPlayerTwins(selected, players, { limit: 5, samePositionOnly: true })
+  }, [selected, players])
+
+  const isFav = selected ? favorites.some((f) => f.playerId === selected.id) : false
+
+  async function handleExportCard() {
+    if (!dossierRef.current || !selected) return
+    setExporting(true)
+    const ok = await exportElementAsPng(
+      dossierRef.current,
+      `fut-salv-es-${selected.nome.toLowerCase().replace(/\s+/g, '-')}.png`,
+      isDark
+    )
+    setExporting(false)
+    if (ok) {
+      setExportedOk(true)
+      setTimeout(() => setExportedOk(false), 2000)
+    }
+  }
 
   return (
-    <div className="space-y-8">
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10 dark:border-slate-800/80 dark:bg-gradient-to-br dark:from-[#0f1726] dark:via-[#0b1220] dark:to-[#091518]">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-500/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-cyan-500/10 blur-3xl" />
-
-        <div className="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-7 space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              Base ativa: {players.length} atletas filtrados • Modo {mode === 'per90' ? "Por 90'" : 'Totais'}
-            </div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900 sm:text-5xl dark:text-white">
-              Inteligência de dados para <span className="brand-text-gradient">scout &amp; análise</span>
-            </h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
-              Explore percentis dinâmicos por posição, compare jogadores lado a lado, encontre gêmeos estatísticos, monte pranchetas táticas e exporte cards prontos para compartilhar.
-            </p>
-
-            <div className="pt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <PlayerSearch
-                players={players}
-                onSelectPlayer={onSelectPlayer}
-                placeholder="Buscar jogador, clube ou posição (ex: Vinícius, Flamengo, MEI)..."
-                className="flex-1 max-w-xl"
-              />
-              <button
-                type="button"
-                onClick={onOpenImport}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 shrink-0"
-              >
-                <Upload className="h-4 w-4" />
-                Importar dados
-              </button>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/90 p-4 dark:border-slate-800 dark:bg-slate-950/60">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Maiores Overalls no Filtro
-                </h2>
+    <div className="grid gap-2.5 lg:grid-cols-12">
+      {/* ================= LEFT COLUMN: MINI PITCH + PES STEEL ROSTER (4 cols) ================= */}
+      <div className="flex flex-col gap-2.5 lg:col-span-4">
+        {/* Mini Tactical Pitch Box */}
+        <section className="steel-panel overflow-hidden border-[#2c3545] bg-[#141922] text-slate-100">
+          <div className="steel-header flex items-center justify-between px-2.5 py-1.5">
+            <div className="flex items-center gap-2">
+              <span className="font-mono-num text-[11px] font-black uppercase tracking-wider text-white">
+                FORMAÇÃO {formation}
+              </span>
+              {posFilter !== 'Todas' && (
                 <button
                   type="button"
-                  onClick={() => onNavigate('ranking')}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-emerald-500 hover:text-emerald-400"
+                  onClick={() => setPosFilter('Todas')}
+                  className="inline-flex items-center gap-1 rounded-[2px] bg-amber-500 px-1.5 py-0.5 font-mono-num text-[9px] font-black text-slate-950"
                 >
-                  Ver ranking <ArrowRight className="h-3 w-3" />
+                  {posFilter} <X className="h-2.5 w-2.5" />
                 </button>
-              </div>
-              <div className="space-y-1.5">
-                {topOverall.map((p, i) => {
-                  const ovrStyle = getOverallStyle(p.overall)
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => onSelectPlayer(p.id)}
-                      className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left transition hover:bg-white dark:hover:bg-slate-900"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-4 font-mono-num text-xs font-bold text-slate-400">{i + 1}</span>
-                        <div className="min-w-0">
-                          <div className="truncate text-sm font-bold text-slate-900 dark:text-white">{p.nome}</div>
-                          <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">{p.time} • {p.liga}</div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <PositionBadge pos={p.posicao} />
-                        <span className={`font-mono-num text-sm font-black ${ovrStyle.text}`}>{p.overall}</span>
-                      </div>
-                    </button>
-                  )
-                })}
+              )}
+            </div>
+            <div className="flex items-center gap-1">
+              {Object.keys(PITCH_FORMATIONS).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setFormation(f)}
+                  className={`rounded-[2px] border px-1.5 py-0.5 font-mono-num text-[9px] font-bold ${
+                    formation === f
+                      ? 'border-emerald-400 bg-emerald-600 text-white'
+                      : 'border-[#334055] bg-[#111620] text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="p-2 bg-[#0e131b]">
+            <div className="relative aspect-[16/9] w-full overflow-hidden border border-white/25 pitch-bg">
+              {/* Crisp Pitch Markings */}
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full opacity-75">
+                <rect x="2" y="4" width="96" height="92" fill="none" stroke="white" strokeWidth="0.6" />
+                <line x1="50" y1="4" x2="50" y2="96" stroke="white" strokeWidth="0.6" />
+                <ellipse cx="50" cy="50" rx="9" ry="15" fill="none" stroke="white" strokeWidth="0.6" />
+                <rect x="2" y="24" width="14" height="52" fill="none" stroke="white" strokeWidth="0.6" />
+                <rect x="84" y="24" width="14" height="52" fill="none" stroke="white" strokeWidth="0.6" />
+              </svg>
+
+              {/* Clickable Position Nodes */}
+              {PITCH_FORMATIONS[formation].map((node, idx) => {
+                const activePos = posFilter === node.pos || selected?.posicao === node.pos
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setPosFilter((cur) => (cur === node.pos ? 'Todas' : node.pos))}
+                    title={`Filtrar posição: ${POSITION_MAP[node.pos]?.label || node.pos}`}
+                    style={{ left: `${node.x}%`, top: `${node.y}%`, backgroundColor: DOT_COLORS[node.pos] }}
+                    className={`absolute -translate-x-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full border text-[7px] font-black text-slate-950 transition ${
+                      activePos ? 'scale-125 border-white ring-2 ring-white/80' : 'border-slate-950/70 opacity-90 hover:scale-110'
+                    }`}
+                  >
+                    {node.pos.slice(0, 2)}
+                  </button>
+                )
+              })}
+
+              <div className="pointer-events-none absolute bottom-1 right-2 font-mono-num text-[9px] font-bold text-white/75">
+                Clique na posição para filtrar
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Cards de Líderes */}
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Líderes da Temporada
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Valores exibidos em modo <span className="font-semibold text-emerald-500">{mode === 'per90' ? 'Por 90 minutos' : 'Totais'}</span> com badge de percentil na posição.
-            </p>
+        {/* PES Broadcast Steel Roster List */}
+        <section className="steel-panel flex flex-1 flex-col overflow-hidden border-[#2c3545] bg-[#141922]">
+          <div className="steel-header flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5">
+            <span className="font-mono-num text-[11px] font-black uppercase tracking-wider text-white">
+              ELENCO / RANKING ({rosterList.length})
+            </span>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="rounded-[2px] border border-[#364154] bg-[#111620] px-1.5 py-0.5 font-mono-num text-[10px] font-bold text-slate-200 focus:outline-none"
+            >
+              <option value="overall">ORD: OVR</option>
+              <option value="gols">ORD: GOLS</option>
+              <option value="xg">ORD: xG</option>
+              <option value="assistencias">ORD: AST</option>
+              <option value="chancesCriadas">ORD: CHANCES</option>
+              <option value="passesProgressivos">ORD: PASSES P.</option>
+              <option value="desarmes">ORD: DESARMES</option>
+              <option value="minutos">ORD: MINUTOS</option>
+            </select>
           </div>
-        </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {leaders.map((card) => {
-            const Icon = card.icon
-            const top1 = card.top3[0]
-            return (
-              <div
-                key={card.key}
-                className={`rounded-2xl border bg-gradient-to-br p-4 transition hover:shadow-lg dark:bg-slate-900/60 ${card.accent}`}
+          {/* Inline Roster Search + Position Quick Pills */}
+          <div className="border-b border-[#283142] bg-[#181e29] p-1.5 space-y-1.5">
+            <div className="relative flex items-center">
+              <Search className="pointer-events-none absolute left-2 h-3.5 w-3.5 text-slate-400" />
+              <input
+                type="text"
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                placeholder="Filtrar jogador, clube ou país..."
+                className="w-full rounded-[2px] border border-[#334055] bg-[#0f131b] py-1 pl-7 pr-6 text-xs text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+              />
+              {searchText && (
+                <button
+                  type="button"
+                  onClick={() => setSearchText('')}
+                  className="absolute right-1.5 text-slate-400 hover:text-white"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-1">
+              <button
+                type="button"
+                onClick={() => setPosFilter('Todas')}
+                className={`rounded-[2px] border px-1.5 py-0.5 font-mono-num text-[9px] font-black ${
+                  posFilter === 'Todas'
+                    ? 'border-emerald-400 bg-emerald-600 text-white'
+                    : 'border-[#334055] bg-[#111620] text-slate-400 hover:text-white'
+                }`}
               >
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                    <Icon className="h-4 w-4" />
-                    {card.title}
-                  </span>
-                  <span className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">
-                    {mode === 'per90' ? '/90 min' : 'Total'}
-                  </span>
-                </div>
+                ALL
+              </button>
+              {POSITIONS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setPosFilter(p.id)}
+                  className={`rounded-[2px] border px-1.5 py-0.5 font-mono-num text-[9px] font-black ${
+                    posFilter === p.id
+                      ? 'border-white bg-slate-200 text-slate-950'
+                      : 'border-[#334055] bg-[#111620] text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {p.id}
+                </button>
+              ))}
+            </div>
+          </div>
 
-                {top1 ? (
-                  <>
+          {/* Classic High-Contrast Silver-Steel Tabular Roster */}
+          <div className="max-h-[540px] overflow-y-auto bg-[#d6dde6] text-slate-900 dark:bg-[#cfd7e2]">
+            {rosterList.slice(0, 120).map((p, i) => {
+              const isSelected = selected?.id === p.id
+              const isCompared = compared?.id === p.id
+              const barColor =
+                p.overall >= 85 ? '#16a34a' : p.overall >= 76 ? '#ca8a04' : p.overall >= 68 ? '#ea580c' : '#dc2626'
+              return (
+                <div
+                  key={p.id}
+                  onClick={() => onSelectPlayerId(p.id)}
+                  className={`group flex cursor-pointer items-center justify-between gap-1.5 border-b border-[#b4bfce] px-2 py-1 text-xs transition ${
+                    isSelected
+                      ? 'bg-[#1e293b] text-white'
+                      : isCompared
+                        ? 'bg-[#7c2d12] text-white'
+                        : i % 2 === 0
+                          ? 'bg-[#dde3ec] hover:bg-[#c8d2e0]'
+                          : 'bg-[#d0d8e4] hover:bg-[#c2cddc]'
+                  }`}
+                >
+                  <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                    <PositionBadge pos={p.posicao} />
+                    <div className="min-w-0 flex-1 leading-tight">
+                      <div className="truncate font-extrabold">{p.nome}</div>
+                      <div className={`truncate text-[10px] font-semibold ${isSelected || isCompared ? 'text-slate-300' : 'text-slate-600'}`}>
+                        {p.time}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Flat PES Condition/Stat Bar */}
+                  <div className="hidden w-14 sm:block">
+                    <div className="h-2 w-full border border-slate-900/30 bg-slate-900/20">
+                      <div className="h-full" style={{ width: `${p.overall}%`, backgroundColor: barColor }} />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="w-6 text-right font-mono-num text-xs font-black">
+                      {sortBy === 'overall'
+                        ? p.overall
+                        : sortBy === 'minutos'
+                          ? p.minutos
+                          : formatMetricValue(p.displayValues?.[sortBy], sortBy, mode)}
+                    </span>
+                    <FormArrow overall={p.overall} />
                     <button
                       type="button"
-                      onClick={() => onSelectPlayer(top1.id)}
-                      className="mb-3 flex w-full items-center justify-between gap-2 rounded-xl bg-white/80 p-3 text-left transition hover:bg-white dark:bg-slate-950/60 dark:hover:bg-slate-950"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setCompareId((cur) => (cur === p.id ? '' : p.id))
+                      }}
+                      title="Fixar no Radar para Comparar (VS)"
+                      className={`rounded-[2px] border px-1 py-0.5 font-mono-num text-[9px] font-black ${
+                        isCompared
+                          ? 'border-orange-300 bg-orange-500 text-slate-950'
+                          : isSelected
+                            ? 'border-slate-500 bg-slate-700 text-slate-200 hover:bg-orange-500 hover:text-slate-950'
+                            : 'border-slate-400 bg-white/70 text-slate-700 hover:border-orange-500 hover:bg-orange-500 hover:text-white'
+                      }`}
                     >
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
-                          {top1.nome}
-                        </div>
-                        <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                          {top1.time} • {top1.posicao}
-                        </div>
-                      </div>
-                      <div className="flex flex-col items-end gap-1 shrink-0">
-                        <span className="font-mono-num text-xl font-black text-slate-900 dark:text-white">
-                          {formatMetricValue(top1.displayValues?.[card.key], card.key, mode)}
-                        </span>
-                        <PercentileBadge pct={top1.percentiles?.[card.key]} size="xs" />
-                      </div>
+                      VS
                     </button>
-
-                    <div className="space-y-1.5">
-                      {card.top3.slice(1).map((p, idx) => (
-                        <button
-                          key={p.id}
-                          type="button"
-                          onClick={() => onSelectPlayer(p.id)}
-                          className="flex w-full items-center justify-between rounded-lg px-2 py-1 text-left text-xs transition hover:bg-white/60 dark:hover:bg-slate-950/40"
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <span className="font-mono-num font-bold text-slate-400">{idx + 2}º</span>
-                            <span className="truncate font-semibold text-slate-800 dark:text-slate-200">{p.nome}</span>
-                          </div>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <span className="font-mono-num font-bold text-slate-900 dark:text-white">
-                              {formatMetricValue(p.displayValues?.[card.key], card.key, mode)}
-                            </span>
-                            <PercentileBadge pct={p.percentiles?.[card.key]} size="xs" />
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                ) : (
-                  <div className="py-6 text-center text-xs text-slate-500">Sem dados no filtro atual.</div>
-                )}
-              </div>
-            )
-          })}
-        </div>
-      </section>
-
-      {/* Atalhos Rápidos */}
-      <section>
-        <h2 className="mb-4 text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-          Ferramentas de Exploração
-        </h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {SHORTCUTS.map((s) => {
-            const Icon = s.icon
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => onNavigate(s.id)}
-                className="group flex items-start gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-emerald-500/40 hover:shadow-md dark:border-slate-800 dark:bg-[#0f1623] dark:hover:border-emerald-500/40"
-              >
-                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${s.color}`}>
-                  <Icon className="h-5 w-5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-slate-900 dark:text-white">{s.title}</span>
-                    <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-400" />
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{s.desc}</p>
                 </div>
-              </button>
-            )
-          })}
-        </div>
-      </section>
+              )
+            })}
+            {rosterList.length === 0 && (
+              <div className="p-6 text-center text-xs font-bold text-slate-600">
+                Nenhum atleta encontrado neste filtro.
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+
+      {/* ================= RIGHT COLUMN: HEX RADAR + DOSSIER + 15-BAR MATRIX (8 cols) ================= */}
+      <div ref={dossierRef} className="flex flex-col gap-2.5 lg:col-span-8">
+        {selected ? (
+          <>
+            {/* Top Row: Hexagonal Radar + Player Dossier */}
+            <div className="grid gap-2.5 md:grid-cols-12">
+              {/* PES Hexagonal Radar Panel */}
+              <section className="steel-panel overflow-hidden border-[#2c3545] bg-[#141922] md:col-span-5">
+                <div className="steel-header flex items-center justify-between px-2.5 py-1.5">
+                  <span className="font-mono-num text-[11px] font-black uppercase tracking-wider text-white">
+                    RADAR HEXAGONAL
+                  </span>
+                  <div className="flex items-center gap-2 font-mono-num text-[9px] font-bold">
+                    <span className="flex items-center gap-1 text-cyan-400">
+                      <span className="h-2 w-2 bg-cyan-400" /> {selected.nome.split(' ').slice(-1)[0]}
+                    </span>
+                    <span className="flex items-center gap-1 text-orange-400">
+                      <span className="h-2 w-2 bg-orange-400" /> {compared ? compared.nome.split(' ').slice(-1)[0] : 'MÉDIA P50'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="h-[220px] w-full bg-[#11151d] p-1">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <RadarChart cx="50%" cy="50%" outerRadius="72%" data={radarData}>
+                      <PolarGrid stroke="#334155" />
+                      <PolarAngleAxis
+                        dataKey="axis"
+                        tick={{ fill: '#e2e8f0', fontSize: 11, fontWeight: 900, fontFamily: 'JetBrains Mono' }}
+                      />
+                      <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
+                      <Radar
+                        name={compared ? compared.nome : 'Média Posição (P50)'}
+                        dataKey="B"
+                        stroke="#f97316"
+                        fill="#f97316"
+                        fillOpacity={0.18}
+                        strokeWidth={2}
+                      />
+                      <Radar
+                        name={selected.nome}
+                        dataKey="A"
+                        stroke="#22d3ee"
+                        fill="#22d3ee"
+                        fillOpacity={0.32}
+                        strokeWidth={2.5}
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: '#0f131b',
+                          border: '1px solid #334155',
+                          borderRadius: '2px',
+                          fontSize: '11px',
+                          color: '#fff',
+                        }}
+                      />
+                    </RadarChart>
+                  </ResponsiveContainer>
+                </div>
+
+                {/* Classic PS2 Comparison Bio Strip */}
+                <div className="grid grid-cols-3 border-t border-[#2c3545] bg-[#d6dde6] text-center font-mono-num text-[11px] font-extrabold text-slate-900">
+                  <div className="border-r border-[#b4bfce] py-1">{selected.idade} anos</div>
+                  <div className="border-r border-[#b4bfce] bg-[#c5cedb] py-1 text-[10px] uppercase text-slate-600">IDADE</div>
+                  <div className="py-1">{compared ? `${compared.idade} anos` : '—'}</div>
+
+                  <div className="border-t border-r border-[#b4bfce] py-1">{selected.minutos}&apos;</div>
+                  <div className="border-t border-r border-[#b4bfce] bg-[#c5cedb] py-1 text-[10px] uppercase text-slate-600">MINUTOS</div>
+                  <div className="border-t border-[#b4bfce] py-1">{compared ? `${compared.minutos}'` : '—'}</div>
+
+                  <div className="border-t border-r border-[#b4bfce] py-1 text-emerald-700">{selected.overall}</div>
+                  <div className="border-t border-r border-[#b4bfce] bg-[#c5cedb] py-1 text-[10px] uppercase text-slate-600">OVERALL</div>
+                  <div className="border-t border-[#b4bfce] py-1 text-orange-700">{compared ? compared.overall : 'P50'}</div>
+                </div>
+              </section>
+
+              {/* Player Dossier Panel */}
+              <section className="steel-panel flex flex-col justify-between overflow-hidden border-[#2c3545] bg-[#141922] md:col-span-7">
+                <div className="steel-header flex items-center justify-between px-3 py-1.5">
+                  <span className="font-mono-num text-[11px] font-black uppercase tracking-wider text-white">
+                    FICHA TÉCNICA • {selected.liga} ({selected.temporada})
+                  </span>
+                  <div className="flex items-center gap-1" data-export-ignore="true">
+                    <button
+                      type="button"
+                      onClick={() => onToggleFavorite(selected)}
+                      className={`inline-flex items-center gap-1 rounded-[2px] border px-2 py-0.5 font-mono-num text-[10px] font-bold ${
+                        isFav
+                          ? 'border-amber-400 bg-amber-500 text-slate-950'
+                          : 'border-[#3a465c] bg-[#111620] text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      <Star className={`h-3 w-3 ${isFav ? 'fill-slate-950' : ''}`} />
+                      {isFav ? 'SALVO' : 'SALVAR'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleExportCard}
+                      disabled={exporting}
+                      className="inline-flex items-center gap-1 rounded-[2px] border border-emerald-400 bg-emerald-600 px-2 py-0.5 font-mono-num text-[10px] font-black text-white hover:bg-emerald-500"
+                    >
+                      {exportedOk ? <Check className="h-3 w-3" /> : <Download className="h-3 w-3" />}
+                      {exportedOk ? 'BAIXADO' : 'PNG'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between p-3.5 text-slate-100">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <PositionBadge pos={selected.posicao} />
+                        <span className="font-mono-num text-xs font-bold uppercase text-slate-400">
+                          {POSITION_MAP[selected.posicao]?.label}
+                        </span>
+                        <FormArrow overall={selected.overall} />
+                      </div>
+                      <h1 className="mt-1 truncate text-2xl font-black tracking-tight text-white">
+                        {selected.nome}
+                      </h1>
+                      <div className="mt-0.5 text-xs font-bold text-slate-300">
+                        {selected.time} • {selected.nacionalidade} • {selected.idade} anos • {selected.minutos} min ({(selected.minutos / 90).toFixed(1)} jogos)
+                      </div>
+                    </div>
+
+                    {/* Solid OVR Block */}
+                    <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center border-2 border-emerald-400 bg-[#0d141b]">
+                      <span className="font-mono-num text-[9px] font-bold uppercase tracking-widest text-slate-400">OVR</span>
+                      <span className="font-mono-num text-3xl font-black leading-none text-emerald-400">
+                        {selected.overall}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* 4 Key KPI Boxes */}
+                  <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                    {(selected.posicao === 'GOL'
+                      ? ['defesasTotais', 'defesasDificeis', 'aproveitamentoDefesaPct', 'golsEvitados']
+                      : ['gols', 'xg', 'assistencias', 'chancesCriadas']
+                    ).map((k) => (
+                      <div key={k} className="border border-[#2b3547] bg-[#1a212e] p-2">
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono-num text-[9px] font-bold uppercase text-slate-400">
+                            {METRIC_MAP[k]?.short}
+                          </span>
+                          <PercentileBadge pct={selected.percentiles?.[k]} size="xs" />
+                        </div>
+                        <div className="mt-1 font-mono-num text-lg font-black text-white">
+                          {formatMetricValue(selected.displayValues?.[k], k, mode)}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Classic PES Position-Fit Matrix */}
+                  <div className="mt-3 border border-[#2b3547] bg-[#0f131b] p-2">
+                    <div className="mb-1.5 flex items-center justify-between font-mono-num text-[9px] font-bold uppercase text-slate-400">
+                      <span>MAPA DE POSIÇÃO (ADAPTAÇÃO)</span>
+                      <span>ESCOPO: {scope === 'league' ? selected.liga : 'GLOBAL'}</span>
+                    </div>
+                    <div className="grid grid-cols-7 gap-1">
+                      {POSITIONS.map((pos) => {
+                        const exact = selected.posicao === pos.id
+                        return (
+                          <div
+                            key={pos.id}
+                            className={`border py-1 text-center font-mono-num text-[10px] font-black ${
+                              exact
+                                ? 'border-white bg-emerald-600 text-white'
+                                : 'border-[#263042] bg-[#161c27] text-slate-500'
+                            }`}
+                          >
+                            {pos.id}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+
+                  {compared && (
+                    <div className="mt-2.5 flex items-center justify-between border border-orange-500/50 bg-orange-500/10 px-2.5 py-1.5 text-xs">
+                      <span className="font-bold text-orange-300">
+                        Comparando no radar com: <strong className="text-white">{compared.nome}</strong> ({compared.time})
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onComparePair(selected.id, compared.id)}
+                          className="inline-flex items-center gap-1 rounded-[2px] bg-orange-500 px-2 py-0.5 font-mono-num text-[10px] font-black text-slate-950"
+                        >
+                          <GitCompareArrows className="h-3 w-3" /> TELA CHEIA
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setCompareId('')}
+                          className="text-orange-300 hover:text-white"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </section>
+            </div>
+
+            {/* Middle Row: 15-Indicator Fingerprint Matrix (3 Sharp Rectangular Columns) */}
+            <section className="steel-panel overflow-hidden border-[#2c3545] bg-[#141922]">
+              <div className="steel-header flex items-center justify-between px-3 py-1.5">
+                <span className="font-mono-num text-[11px] font-black uppercase tracking-wider text-white">
+                  IMPRESSÃO DIGITAL — 15 INDICADORES ({mode === 'per90' ? "POR 90'" : 'TOTAIS'})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onOpenFullCard(selected.id)}
+                  data-export-ignore="true"
+                  className="font-mono-num text-[10px] font-bold text-emerald-400 hover:underline"
+                >
+                  ABRIR PLAYERCARD COMPLETO →
+                </button>
+              </div>
+
+              <div className="grid divide-y divide-[#252e3f] md:grid-cols-3 md:divide-x md:divide-y-0">
+                {Object.entries(fingerprint).map(([blockName, metricKeys]) => (
+                  <div key={blockName} className="p-3">
+                    <div className="mb-2 border-b border-[#252e3f] pb-1 font-mono-num text-[10px] font-black uppercase tracking-widest text-slate-400">
+                      {blockName}
+                    </div>
+                    <div className="space-y-2">
+                      {metricKeys.map((mKey) => {
+                        const meta = METRIC_MAP[mKey]
+                        const pct = selected.percentiles?.[mKey] ?? 0
+                        const val = selected.displayValues?.[mKey] ?? 0
+                        const color = getPercentileColor(pct)
+                        return (
+                          <div key={mKey} className="space-y-0.5">
+                            <div className="flex items-center justify-between gap-2 text-[11px]">
+                              <span className="truncate font-semibold text-slate-300">{meta?.short || mKey}</span>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <span className="font-mono-num font-bold text-white">
+                                  {formatMetricValue(val, mKey, mode)}
+                                </span>
+                                <PercentileBadge pct={pct} size="xs" />
+                              </div>
+                            </div>
+                            <div className="h-1.5 w-full bg-[#242c3b]">
+                              <div className="h-full" style={{ width: `${Math.max(3, pct)}%`, backgroundColor: color.bar }} />
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Bottom Row: Strengths/Weaknesses + Instant Player Twins */}
+            <div className="grid gap-2.5 md:grid-cols-12">
+              <section className="steel-panel overflow-hidden border-[#2c3545] bg-[#141922] md:col-span-7">
+                <div className="steel-header px-3 py-1.5 font-mono-num text-[11px] font-black uppercase tracking-wider text-white">
+                  PONTOS FORTES &amp; PONTOS DE ATENÇÃO
+                </div>
+                <div className="grid gap-2 p-3 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <div className="font-mono-num text-[9px] font-black uppercase tracking-wider text-emerald-400">
+                      DESTAQUES (TOP 5)
+                    </div>
+                    {strengths.slice(0, 5).map((item) => (
+                      <div key={item.key} className="flex items-center justify-between border border-[#23352f] bg-[#101c19] px-2 py-1 text-[11px]">
+                        <span className="truncate font-semibold text-slate-200">{item.short}</span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-mono-num font-bold text-white">{formatMetricValue(item.val, item.key, mode)}</span>
+                          <PercentileBadge pct={item.pct} size="xs" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="space-y-1">
+                    <div className="font-mono-num text-[9px] font-black uppercase tracking-wider text-rose-400">
+                      ATENÇÃO (BOTTOM 5)
+                    </div>
+                    {weaknesses.slice(0, 5).map((item) => (
+                      <div key={item.key} className="flex items-center justify-between border border-[#3a2328] bg-[#1d1215] px-2 py-1 text-[11px]">
+                        <span className="truncate font-semibold text-slate-200">{item.short}</span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-mono-num font-bold text-white">{formatMetricValue(item.val, item.key, mode)}</span>
+                          <PercentileBadge pct={item.pct} size="xs" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              <section className="steel-panel overflow-hidden border-[#2c3545] bg-[#141922] md:col-span-5">
+                <div className="steel-header flex items-center justify-between px-3 py-1.5">
+                  <span className="inline-flex items-center gap-1.5 font-mono-num text-[11px] font-black uppercase tracking-wider text-white">
+                    <Users className="h-3.5 w-3.5 text-cyan-400" /> GÊMEOS DE ESTILO
+                  </span>
+                  <span className="font-mono-num text-[9px] text-slate-400">SIMILARIDADE</span>
+                </div>
+                <div className="divide-y divide-[#222a38]">
+                  {twins.map((t) => (
+                    <div key={t.player.id} className="flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs hover:bg-[#1b2230]">
+                      <button
+                        type="button"
+                        onClick={() => onSelectPlayerId(t.player.id)}
+                        className="min-w-0 flex-1 text-left"
+                      >
+                        <div className="truncate font-bold text-white hover:text-emerald-400">{t.player.nome}</div>
+                        <div className="truncate text-[10px] text-slate-400">{t.player.time} • {t.player.liga}</div>
+                      </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="font-mono-num text-xs font-black text-emerald-400">{t.similarity.toFixed(1)}%</span>
+                        <button
+                          type="button"
+                          onClick={() => setCompareId(t.player.id)}
+                          className="rounded-[2px] border border-[#3a465c] bg-[#111620] px-1.5 py-0.5 font-mono-num text-[9px] font-black text-orange-400 hover:border-orange-400 hover:bg-orange-500 hover:text-slate-950"
+                        >
+                          VS
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </div>
+          </>
+        ) : (
+          <div className="steel-panel border-[#2c3545] bg-[#141922] p-10 text-center font-mono-num text-xs text-slate-400">
+            CARREGANDO DADOS DO SUPABASE...
+          </div>
+        )}
+      </div>
     </div>
   )
 }

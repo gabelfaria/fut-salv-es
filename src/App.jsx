@@ -264,9 +264,14 @@ export default function App() {
         <HomePage
           players={enrichedPlayers}
           mode={filters.mode}
-          onSelectPlayer={openPlayerProfile}
-          onNavigate={setActiveTab}
-          onOpenImport={() => setImportOpen(true)}
+          scope={filters.scope}
+          isDark={isDark}
+          selectedPlayerId={selectedPlayerId}
+          onSelectPlayerId={setSelectedPlayerId}
+          favorites={favorites}
+          onToggleFavorite={handleToggleFavorite}
+          onComparePair={handleComparePair}
+          onOpenFullCard={openPlayerProfile}
         />
       )}
 

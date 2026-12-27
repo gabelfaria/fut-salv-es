@@ -107,7 +107,7 @@ export default function ChartsPage({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-wrap gap-1.5 rounded-[2px] border border-slate-200 bg-white p-1 dark:border-[#2c3545] dark:bg-slate-900">
           {TABS.map((t) => {
             const Icon = t.icon
             const active = subTab === t.id
@@ -133,7 +133,7 @@ export default function ChartsPage({
       {/* ================= DISPERSÃO ================= */}
       {subTab === 'scatter' && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-[#0f1623]">
+          <div className="flex flex-wrap items-center gap-3 rounded-[3px] border border-slate-200 bg-white p-3.5 dark:border-[#2c3545] dark:bg-[#141922]">
             <label className="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
               Eixo X:
               <select
@@ -179,7 +179,7 @@ export default function ChartsPage({
             </label>
           </div>
 
-          <div className="h-[520px] rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#0c121e]">
+          <div className="h-[520px] rounded-[3px] border border-slate-200 bg-white p-4 shadow-sm dark:border-[#2c3545] dark:bg-[#141922]">
             <ResponsiveContainer width="100%" height="100%">
               <ScatterChart margin={{ top: 20, right: 28, bottom: 28, left: 10 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1e293b' : '#e2e8f0'} />
@@ -229,7 +229,7 @@ export default function ChartsPage({
                     if (!active || !payload?.length) return null
                     const d = payload[0].payload
                     return (
-                      <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                      <div className="rounded-[2px] border border-slate-200 bg-white p-3 text-xs shadow-xl dark:border-slate-700 dark:bg-slate-900">
                         <div className="font-black text-slate-900 dark:text-white">{d.nome}</div>
                         <div className="mb-1.5 text-[11px] text-slate-500">{d.time} • {d.posicao} • OVR {d.overall}</div>
                         <div className="space-y-0.5 font-mono-num">
@@ -269,7 +269,7 @@ export default function ChartsPage({
               { state: crit2, setter: setCrit2, label: 'Critério B', color: 'border-cyan-500/40' },
               { state: crit3, setter: setCrit3, label: 'Critério C', color: 'border-violet-500/40' },
             ].map((c, idx) => (
-              <div key={idx} className={`rounded-2xl border bg-white p-3.5 dark:bg-[#0f1623] ${c.color}`}>
+              <div key={idx} className={`rounded-[3px] border bg-white p-3.5 dark:bg-[#141922] ${c.color}`}>
                 <div className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">{c.label}</div>
                 <div className="flex items-center gap-2">
                   <select
@@ -296,7 +296,7 @@ export default function ChartsPage({
 
           {/* Visual SVG Venn + Summary */}
           <div className="grid gap-5 lg:grid-cols-12">
-            <div className="flex items-center justify-center rounded-2xl border border-slate-200 bg-white p-4 lg:col-span-5 dark:border-slate-800 dark:bg-[#0c121e]">
+            <div className="flex items-center justify-center rounded-[3px] border border-slate-200 bg-white p-4 lg:col-span-5 dark:border-[#2c3545] dark:bg-[#141922]">
               <svg viewBox="0 0 320 280" className="w-full max-w-[320px]">
                 <circle cx="120" cy="110" r="80" fill="#10b981" fillOpacity="0.22" stroke="#10b981" strokeWidth="2" />
                 <circle cx="200" cy="110" r="80" fill="#06b6d4" fillOpacity="0.22" stroke="#06b6d4" strokeWidth="2" />
@@ -323,9 +323,9 @@ export default function ChartsPage({
               {[
                 { title: 'Cumprem os 3 critérios', list: vennResults.all3, tone: 'border-emerald-500/35 bg-emerald-500/5' },
                 { title: 'Cumprem 2 critérios', list: vennResults.only2, tone: 'border-cyan-500/30 bg-cyan-500/5' },
-                { title: 'Cumprem 1 critério', list: vennResults.only1.slice(0, 12), total: vennResults.only1.length, tone: 'border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0f1623]' },
+                { title: 'Cumprem 1 critério', list: vennResults.only1.slice(0, 12), total: vennResults.only1.length, tone: 'border-slate-200 bg-white dark:border-[#2c3545] dark:bg-[#141922]' },
               ].map((g) => (
-                <div key={g.title} className={`rounded-2xl border p-4 ${g.tone}`}>
+                <div key={g.title} className={`rounded-[3px] border p-4 ${g.tone}`}>
                   <div className="mb-2 flex items-center justify-between">
                     <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
                       {g.title}
@@ -365,13 +365,13 @@ export default function ChartsPage({
       {/* ================= GÊMEO (TWIN) ================= */}
       {subTab === 'twin' && twinTarget && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0f1623]">
+          <div className="flex flex-wrap items-center gap-3 rounded-[3px] border border-slate-200 bg-white p-4 dark:border-[#2c3545] dark:bg-[#141922]">
             <label className="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
               Jogador referência:
               <select
                 value={twinTarget.id}
                 onChange={(e) => setTwinId(e.target.value)}
-                className="rounded-xl border border-emerald-500/40 bg-emerald-500/5 px-3 py-2 text-sm font-bold dark:text-white"
+                className="rounded-[2px] border border-emerald-500/40 bg-emerald-500/5 px-3 py-2 text-sm font-bold dark:text-white"
               >
                 {players.map((p) => (
                   <option key={p.id} value={p.id}>{p.nome} ({p.time} • {p.posicao})</option>
@@ -393,7 +393,7 @@ export default function ChartsPage({
             {twins.map((item, idx) => (
               <div
                 key={item.player.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-emerald-500/40 dark:border-slate-800 dark:bg-[#0c121e]"
+                className="flex items-center justify-between gap-3 rounded-[3px] border border-slate-200 bg-white p-4 transition hover:border-emerald-500/40 dark:border-[#2c3545] dark:bg-[#141922]"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 font-mono-num text-xs font-black text-slate-500 dark:bg-slate-800 dark:text-slate-300">
@@ -438,12 +438,12 @@ export default function ChartsPage({
       {/* ================= ÚNICO ================= */}
       {subTab === 'unique' && (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 text-xs text-slate-600 dark:text-slate-300">
+          <div className="rounded-[3px] border border-amber-500/30 bg-amber-500/5 p-4 text-xs text-slate-600 dark:text-slate-300">
             Estes jogadores são os <strong>únicos na base filtrada</strong> que atingem simultaneamente o patamar mínimo de percentil indicado nas 3 métricas combinadas.
           </div>
 
           {uniques.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-[#0f1623]">
+            <div className="rounded-[3px] border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 dark:border-[#2c3545] dark:bg-[#141922]">
               Nenhuma combinação exclusiva encontrada com os filtros atuais. Experimente selecionar &quot;Todas as Ligas&quot;.
             </div>
           ) : (
@@ -451,7 +451,7 @@ export default function ChartsPage({
               {uniques.map((u) => (
                 <div
                   key={`${u.player.id}-${u.pctMin}`}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-emerald-500/50 dark:border-slate-800 dark:bg-[#0c121e]"
+                  className="flex flex-col justify-between rounded-[3px] border border-slate-200 bg-white p-5 shadow-sm transition hover:border-emerald-500/50 dark:border-[#2c3545] dark:bg-[#141922]"
                 >
                   <div>
                     <div className="mb-3 flex items-center justify-between">
@@ -473,7 +473,7 @@ export default function ChartsPage({
                       {u.metrics.map((m) => (
                         <div
                           key={m.key}
-                          className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs dark:bg-slate-900/70"
+                          className="flex items-center justify-between rounded-[2px] bg-slate-50 px-3 py-2 text-xs dark:bg-slate-900/70"
                         >
                           <span className="font-semibold text-slate-700 dark:text-slate-300">{m.fullLabel}</span>
                           <div className="flex items-center gap-2">

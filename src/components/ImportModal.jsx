@@ -173,7 +173,7 @@ export default function ImportModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6 dark:border-slate-800 dark:bg-[#0d1422]">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[3px] border border-slate-200 bg-white p-5 shadow-2xl sm:p-6 dark:border-[#2c3545] dark:bg-[#141922]">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-black text-slate-900 dark:text-white">
@@ -186,14 +186,14 @@ export default function ImportModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="rounded-[2px] p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="mb-5 grid grid-cols-3 gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-5 grid grid-cols-3 gap-1.5 rounded-[2px] border border-slate-200 bg-slate-100 p-1 dark:border-[#2c3545] dark:bg-slate-900">
           <button
             type="button"
             onClick={() => { setTab('remote'); setStatus(null) }}
@@ -239,10 +239,10 @@ export default function ImportModal({
                     key={opt.id}
                     type="button"
                     onClick={() => setRemoteType(opt.id)}
-                    className={`rounded-2xl border p-3 text-left transition ${
+                    className={`rounded-[3px] border p-3 text-left transition ${
                       active
                         ? 'border-emerald-500 bg-emerald-500/10'
-                        : 'border-slate-200 bg-slate-50 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/50'
+                        : 'border-slate-200 bg-slate-50 hover:border-slate-300 dark:border-[#2c3545] dark:bg-slate-900/50'
                     }`}
                   >
                     <Icon className={`mb-1.5 h-4 w-4 ${active ? 'text-emerald-500' : 'text-slate-400'}`} />
@@ -263,7 +263,7 @@ export default function ImportModal({
                   type="text"
                   value={manifestUrl}
                   onChange={(e) => setManifestUrl(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono-num text-xs dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-[2px] border border-slate-200 bg-slate-50 px-3 py-2 font-mono-num text-xs dark:border-slate-700 dark:bg-slate-900"
                 />
                 <p className="text-[11px] text-slate-500">
                   Cada liga é baixada sob demanda e mantida em cache na memória, mantendo o bundle do site minúsculo.
@@ -282,7 +282,7 @@ export default function ImportModal({
                   value={directUrl}
                   onChange={(e) => setDirectUrl(e.target.value)}
                   placeholder="https://cdn.jsdelivr.net/gh/usuario/repo@main/players.json"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono-num text-xs dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-[2px] border border-slate-200 bg-slate-50 px-3 py-2 font-mono-num text-xs dark:border-slate-700 dark:bg-slate-900"
                 />
               </div>
             )}
@@ -297,7 +297,7 @@ export default function ImportModal({
                     value={supabaseUrl}
                     onChange={(e) => setSupabaseUrl(e.target.value)}
                     placeholder="https://xxxxxxxxxxxx.supabase.co"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono-num text-xs dark:border-slate-700 dark:bg-slate-900"
+                    className="w-full rounded-[2px] border border-slate-200 bg-slate-50 px-3 py-2 font-mono-num text-xs dark:border-slate-700 dark:bg-slate-900"
                   />
                 </div>
                 <div className="grid gap-3 sm:grid-cols-3">
@@ -309,7 +309,7 @@ export default function ImportModal({
                       value={supabaseKey}
                       onChange={(e) => setSupabaseKey(e.target.value)}
                       placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono-num text-xs dark:border-slate-700 dark:bg-slate-900"
+                      className="w-full rounded-[2px] border border-slate-200 bg-slate-50 px-3 py-2 font-mono-num text-xs dark:border-slate-700 dark:bg-slate-900"
                     />
                   </div>
                   <div>
@@ -318,7 +318,7 @@ export default function ImportModal({
                       type="text"
                       value={supabaseTable}
                       onChange={(e) => setSupabaseTable(e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono-num text-xs dark:border-slate-700 dark:bg-slate-900"
+                      className="w-full rounded-[2px] border border-slate-200 bg-slate-50 px-3 py-2 font-mono-num text-xs dark:border-slate-700 dark:bg-slate-900"
                     />
                   </div>
                 </div>
@@ -330,7 +330,7 @@ export default function ImportModal({
 
             {status && (
               <div
-                className={`flex items-center gap-2 rounded-xl border p-3 text-xs font-semibold ${
+                className={`flex items-center gap-2 rounded-[2px] border p-3 text-xs font-semibold ${
                   status.type === 'success'
                     ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                     : 'border-rose-500/30 bg-rose-500/10 text-rose-500'
@@ -358,7 +358,7 @@ export default function ImportModal({
               <button
                 type="submit"
                 disabled={connecting}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-[2px] bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
               >
                 {connecting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Cloud className="h-4 w-4" />}
                 {connecting ? 'Conectando...' : 'Conectar e Carregar'}
@@ -413,7 +413,7 @@ export default function ImportModal({
                 processFile(e.dataTransfer.files?.[0])
               }}
               onClick={() => fileRef.current?.click()}
-              className={`cursor-pointer rounded-2xl border-2 border-dashed p-8 text-center transition ${
+              className={`cursor-pointer rounded-[3px] border-2 border-dashed p-8 text-center transition ${
                 dragOver
                   ? 'border-emerald-500 bg-emerald-500/10'
                   : 'border-slate-300 bg-slate-50 hover:border-emerald-500/60 dark:border-slate-700 dark:bg-slate-900/50'
@@ -437,7 +437,7 @@ export default function ImportModal({
 
             {status && (
               <div
-                className={`flex items-center gap-2 rounded-xl border p-3 text-xs font-semibold ${
+                className={`flex items-center gap-2 rounded-[2px] border p-3 text-xs font-semibold ${
                   status.type === 'success'
                     ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                     : 'border-rose-500/30 bg-rose-500/10 text-rose-500'
@@ -475,7 +475,7 @@ export default function ImportModal({
                   value={guest.nome}
                   onChange={(e) => setGuest({ ...guest, nome: e.target.value })}
                   placeholder="Ex: Gabriel Costa"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-[2px] border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
                 />
               </div>
               <div>
@@ -484,7 +484,7 @@ export default function ImportModal({
                   type="text"
                   value={guest.time}
                   onChange={(e) => setGuest({ ...guest, time: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-[2px] border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
                 />
               </div>
               <div>
@@ -492,7 +492,7 @@ export default function ImportModal({
                 <select
                   value={guest.liga}
                   onChange={(e) => setGuest({ ...guest, liga: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-[2px] border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
                 >
                   {LEAGUES.map((l) => (
                     <option key={l} value={l}>{l}</option>
@@ -504,7 +504,7 @@ export default function ImportModal({
                 <select
                   value={guest.posicao}
                   onChange={(e) => setGuest({ ...guest, posicao: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-[2px] border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
                 >
                   {POSITIONS.map((p) => (
                     <option key={p.id} value={p.id}>{p.label}</option>
@@ -517,7 +517,7 @@ export default function ImportModal({
                   type="number"
                   value={guest.idade}
                   onChange={(e) => setGuest({ ...guest, idade: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono-num text-xs font-bold dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-[2px] border border-slate-200 bg-slate-50 px-3 py-2 font-mono-num text-xs font-bold dark:border-slate-700 dark:bg-slate-900"
                 />
               </div>
               <div>
@@ -526,12 +526,12 @@ export default function ImportModal({
                   type="number"
                   value={guest.minutos}
                   onChange={(e) => setGuest({ ...guest, minutos: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono-num text-xs font-bold dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-[2px] border border-slate-200 bg-slate-50 px-3 py-2 font-mono-num text-xs font-bold dark:border-slate-700 dark:bg-slate-900"
                 />
               </div>
             </div>
 
-            <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
+            <div className="border-t border-slate-200 pt-3 dark:border-[#2c3545]">
               <div className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
                 Principais Estatísticas (Totais na Temporada)
               </div>
@@ -564,13 +564,13 @@ export default function ImportModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 dark:border-slate-700 dark:text-slate-300"
+                className="rounded-[2px] border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 dark:border-slate-700 dark:text-slate-300"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-400"
+                className="inline-flex items-center gap-1.5 rounded-[2px] bg-cyan-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-400"
               >
                 <UserPlus className="h-4 w-4" /> Adicionar Jogador Convidado
               </button>

@@ -4,6 +4,7 @@
 @layer base {
   html {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.01em;
   }
   .font-mono-num {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
@@ -11,46 +12,40 @@
   }
 }
 
-/* Custom subtle scrollbars */
+/* Crisp technical scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #0d1016;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
-  border-radius: 9999px;
+  background: #334155;
+  border-radius: 1px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.55);
+  background: #475569;
 }
 
-.dark ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.4);
-}
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.65);
+/* Broadcast Steel surface utilities (no bubbly gradients or glow) */
+.steel-panel {
+  border-radius: 3px;
+  border-width: 1px;
 }
 
-/* Glass / subtle card glow */
-.brand-gradient {
-  background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+.steel-header {
+  background: linear-gradient(180deg, #232a36 0%, #171c25 100%);
+  border-bottom: 1px solid #303a4c;
 }
-.brand-text-gradient {
-  background: linear-gradient(135deg, #34d399 0%, #22d3ee 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
+
 .pitch-bg {
-  background-color: #165c34;
+  background-color: #1c5c36;
   background-image: repeating-linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.03) 0px,
-    rgba(255, 255, 255, 0.03) 60px,
-    transparent 60px,
-    transparent 120px
+    rgba(255, 255, 255, 0.045) 0px,
+    rgba(255, 255, 255, 0.045) 38px,
+    transparent 38px,
+    transparent 76px
   );
 }

@@ -135,7 +135,7 @@ export default function ComparePage({
 
   if (!itemA || !itemB) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-slate-800 dark:bg-[#0f1623]">
+      <div className="rounded-[3px] border border-slate-200 bg-white p-10 text-center dark:border-[#2c3545] dark:bg-[#141922]">
         <p className="text-sm text-slate-500">Selecione ao menos dois itens para comparar.</p>
       </div>
     )
@@ -155,7 +155,7 @@ export default function ComparePage({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
+          <div className="inline-flex rounded-[2px] border border-slate-200 bg-white p-1 dark:border-[#2c3545] dark:bg-slate-900">
             <button
               type="button"
               onClick={() => handleSwitchMode('player')}
@@ -180,7 +180,7 @@ export default function ComparePage({
             type="button"
             onClick={handleExport}
             disabled={exporting}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
+            className="inline-flex items-center gap-1.5 rounded-[2px] bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
           >
             {exportedOk ? <Check className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
             {exporting ? 'Gerando...' : exportedOk ? 'Baixado!' : 'Baixar PNG'}
@@ -189,11 +189,11 @@ export default function ComparePage({
       </div>
 
       {/* Selectors */}
-      <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center dark:border-slate-800 dark:bg-[#0f1623]">
+      <div className="grid gap-3 rounded-[3px] border border-slate-200 bg-white p-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center dark:border-[#2c3545] dark:bg-[#141922]">
         <select
           value={itemA.id}
           onChange={(e) => setIdA(e.target.value)}
-          className="w-full rounded-xl border border-emerald-500/40 bg-emerald-500/5 px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none dark:text-white"
+          className="w-full rounded-[2px] border border-emerald-500/40 bg-emerald-500/5 px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none dark:text-white"
         >
           {pool.map((x) => (
             <option key={x.id} value={x.id}>
@@ -204,7 +204,7 @@ export default function ComparePage({
         <button
           type="button"
           onClick={swap}
-          className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:border-emerald-500 hover:text-emerald-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+          className="mx-auto flex h-9 w-9 items-center justify-center rounded-[2px] border border-slate-200 bg-slate-50 text-slate-600 hover:border-emerald-500 hover:text-emerald-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
           title="Inverter lados"
         >
           <ArrowRightLeft className="h-4 w-4" />
@@ -212,7 +212,7 @@ export default function ComparePage({
         <select
           value={itemB.id}
           onChange={(e) => setIdB(e.target.value)}
-          className="w-full rounded-xl border border-cyan-500/40 bg-cyan-500/5 px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none dark:text-white"
+          className="w-full rounded-[2px] border border-cyan-500/40 bg-cyan-500/5 px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none dark:text-white"
         >
           {pool.map((x) => (
             <option key={x.id} value={x.id}>
@@ -225,12 +225,12 @@ export default function ComparePage({
       {/* Exportable Content */}
       <div
         ref={compareRef}
-        className="space-y-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-lg sm:p-7 dark:border-slate-800 dark:bg-[#0c121e]"
+        className="space-y-6 rounded-[3px] border border-slate-200 bg-white p-5 shadow-lg sm:p-7 dark:border-[#2c3545] dark:bg-[#141922]"
       >
         {/* Top Scoreboard */}
         <div className="grid gap-4 sm:grid-cols-3 sm:items-center">
           <div className="flex items-center gap-3">
-            <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-emerald-400/60 bg-emerald-500/15 font-mono-num text-2xl font-black ${getOverallStyle(itemA.overall).text}`}>
+            <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-[3px] border-2 border-emerald-400/60 bg-emerald-500/15 font-mono-num text-2xl font-black ${getOverallStyle(itemA.overall).text}`}>
               {itemA.overall}
             </div>
             <div className="min-w-0">
@@ -260,7 +260,7 @@ export default function ComparePage({
           </div>
 
           <div className="flex items-center gap-3 sm:flex-row-reverse sm:text-right">
-            <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-cyan-400/60 bg-cyan-500/15 font-mono-num text-2xl font-black text-cyan-400`}>
+            <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-[3px] border-2 border-cyan-400/60 bg-cyan-500/15 font-mono-num text-2xl font-black text-cyan-400`}>
               {itemB.overall}
             </div>
             <div className="min-w-0">
@@ -281,7 +281,7 @@ export default function ComparePage({
 
         {/* Radar + Side by Side Bars */}
         <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
-          <div className="h-[340px] w-full rounded-2xl border border-slate-200 bg-slate-50/70 p-2 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900/40">
+          <div className="h-[340px] w-full rounded-[3px] border border-slate-200 bg-slate-50/70 p-2 lg:col-span-5 dark:border-[#2c3545] dark:bg-slate-900/40">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="72%" data={radarData}>
                 <PolarGrid stroke={isDark ? '#334155' : '#cbd5e1'} />
@@ -371,7 +371,7 @@ export default function ComparePage({
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-200/70 pt-3 text-[11px] text-slate-400 dark:border-slate-800/70">
+        <div className="flex items-center justify-between border-t border-slate-200/70 pt-3 text-[11px] text-slate-400 dark:border-[#2c3545]/70">
           <span>Radar baseado em percentis (P0–P100) da posição</span>
           <span className="font-mono-num font-bold text-slate-500">fut.salv.es</span>
         </div>

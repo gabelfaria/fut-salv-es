@@ -165,7 +165,7 @@ export default function FavoritesBoardPage({
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
+        <div className="inline-flex rounded-[2px] border border-slate-200 bg-white p-1 dark:border-[#2c3545] dark:bg-slate-900">
           <button
             type="button"
             onClick={() => setTab('favorites')}
@@ -190,7 +190,7 @@ export default function FavoritesBoardPage({
       {/* ================= FAVORITOS ================= */}
       {tab === 'favorites' && (
         <div className="grid gap-5 lg:grid-cols-12">
-          <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 lg:col-span-3 dark:border-slate-800 dark:bg-[#0f1623]">
+          <div className="space-y-3 rounded-[3px] border border-slate-200 bg-white p-4 lg:col-span-3 dark:border-[#2c3545] dark:bg-[#141922]">
             <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Pastas</h2>
             <div className="space-y-1">
               <button
@@ -247,7 +247,7 @@ export default function FavoritesBoardPage({
                 onAddFolder(clean)
                 setNewFolderName('')
               }}
-              className="flex gap-1.5 border-t border-slate-200 pt-3 dark:border-slate-800"
+              className="flex gap-1.5 border-t border-slate-200 pt-3 dark:border-[#2c3545]"
             >
               <input
                 type="text"
@@ -268,7 +268,7 @@ export default function FavoritesBoardPage({
 
           <div className="space-y-3 lg:col-span-9">
             {filteredFavs.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center dark:border-slate-700 dark:bg-[#0c121e]">
+              <div className="rounded-[3px] border border-dashed border-slate-300 bg-white p-12 text-center dark:border-slate-700 dark:bg-[#141922]">
                 <Star className="mx-auto mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
                 <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">
                   Nenhum jogador salvo nesta pasta.
@@ -283,7 +283,7 @@ export default function FavoritesBoardPage({
                 return (
                   <div
                     key={fav.playerId}
-                    className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0c121e]"
+                    className="rounded-[3px] border border-slate-200 bg-white p-4 dark:border-[#2c3545] dark:bg-[#141922]"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="min-w-0">
@@ -326,7 +326,7 @@ export default function FavoritesBoardPage({
                       value={fav.note || ''}
                       onChange={(e) => onUpdateFavorite(fav.playerId, { note: e.target.value })}
                       placeholder="Adicione anotações de scout sobre este jogador..."
-                      className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-200"
+                      className="mt-3 w-full rounded-[2px] border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-[#2c3545] dark:bg-slate-900/70 dark:text-slate-200"
                     />
                   </div>
                 )
@@ -339,7 +339,7 @@ export default function FavoritesBoardPage({
       {/* ================= PRANCHETA TÁTICA ================= */}
       {tab === 'board' && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-[#0f1623]">
+          <div className="flex flex-wrap items-center gap-3 rounded-[3px] border border-slate-200 bg-white p-3.5 dark:border-[#2c3545] dark:bg-[#141922]">
             <div className="flex items-center gap-2 text-xs font-bold">
               <span className="h-3 w-3 rounded-full bg-emerald-400" />
               Time A:
@@ -408,7 +408,7 @@ export default function FavoritesBoardPage({
               type="button"
               onClick={handleExportBoard}
               disabled={exporting}
-              className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-[2px] bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400"
             >
               {exportedOk ? <Check className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
               {exporting ? 'Gerando...' : exportedOk ? 'Baixado!' : 'Baixar Jogada (PNG)'}
@@ -420,7 +420,7 @@ export default function FavoritesBoardPage({
             ref={boardRef}
             onPointerMove={handlePointerMove}
             onPointerDown={handleBoardPointerDown}
-            className={`relative mx-auto aspect-[16/10] w-full max-w-5xl select-none overflow-hidden rounded-3xl border-4 border-white/20 pitch-bg shadow-2xl ${
+            className={`relative mx-auto aspect-[16/10] w-full max-w-5xl select-none overflow-hidden rounded-[3px] border-4 border-white/20 pitch-bg shadow-2xl ${
               tool === 'arrow' ? 'cursor-crosshair' : 'cursor-default'
             }`}
           >

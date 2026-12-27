@@ -74,14 +74,14 @@ export default function ScoutPage({ players, mode, onSelectPlayer, favorites, on
         <button
           type="button"
           onClick={reset}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+          className="inline-flex items-center gap-1.5 rounded-[2px] border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 hover:border-slate-300 dark:border-[#2c3545] dark:bg-slate-900 dark:text-slate-300"
         >
           <RotateCcw className="h-3.5 w-3.5" /> Limpar filtros
         </button>
       </div>
 
       {/* Filter Panel */}
-      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-[#0f1623]">
+      <div className="space-y-4 rounded-[3px] border border-slate-200 bg-white p-4 sm:p-5 dark:border-[#2c3545] dark:bg-[#141922]">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <label className="mb-1 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Posição</label>
@@ -147,7 +147,7 @@ export default function ScoutPage({ players, mode, onSelectPlayer, favorites, on
         </div>
 
         {/* Dynamic Metric Filters */}
-        <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
+        <div className="border-t border-slate-200 pt-4 dark:border-[#2c3545]">
           <div className="mb-2.5 flex items-center justify-between">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
               Filtros de Indicadores ({filters.length})
@@ -163,7 +163,7 @@ export default function ScoutPage({ players, mode, onSelectPlayer, favorites, on
 
           <div className="space-y-2">
             {filters.map((f) => (
-              <div key={f.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-2 dark:bg-slate-900/70">
+              <div key={f.id} className="flex flex-wrap items-center gap-2 rounded-[2px] bg-slate-50 p-2 dark:bg-slate-900/70">
                 <select
                   value={f.metric}
                   onChange={(e) => updateFilter(f.id, { metric: e.target.value })}
@@ -210,7 +210,7 @@ export default function ScoutPage({ players, mode, onSelectPlayer, favorites, on
         </div>
 
         {results.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-[#0f1623]">
+          <div className="rounded-[3px] border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 dark:border-[#2c3545] dark:bg-[#141922]">
             Nenhum jogador atende a todos os critérios. Tente reduzir o percentil mínimo.
           </div>
         ) : (
@@ -221,7 +221,7 @@ export default function ScoutPage({ players, mode, onSelectPlayer, favorites, on
               return (
                 <div
                   key={p.id}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-emerald-500/40 dark:border-slate-800 dark:bg-[#0c121e]"
+                  className="flex flex-col justify-between rounded-[3px] border border-slate-200 bg-white p-4 transition hover:border-emerald-500/40 dark:border-[#2c3545] dark:bg-[#141922]"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -255,7 +255,7 @@ export default function ScoutPage({ players, mode, onSelectPlayer, favorites, on
                   </div>
 
                   {filters.length > 0 && (
-                    <div className="mt-3 space-y-1.5 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                    <div className="mt-3 space-y-1.5 border-t border-slate-100 pt-2.5 dark:border-[#2c3545]">
                       {filters.map((f) => (
                         <div key={f.id} className="flex items-center justify-between text-xs">
                           <span className="text-slate-500 dark:text-slate-400">{METRIC_MAP[f.metric]?.label}</span>
