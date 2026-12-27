@@ -1,8 +1,14 @@
 {
-  "updatedAt": "2026-12-27T13:37:26.026230+00:00",
+  "updatedAt": "2026-12-27T13:49:37.407608+00:00",
   "source": "ESPN Live Core API (Opta)",
-  "totalPlayers": 3713,
+  "totalPlayers": 10291,
   "leagues": [
+    {
+      "name": "A-League (Austrália)",
+      "slug": "a-league-australia",
+      "url": "leagues/a-league-australia.json",
+      "count": 234
+    },
     {
       "name": "Brasileirão Série A",
       "slug": "brasileirao-serie-a",
@@ -16,16 +22,28 @@
       "count": 550
     },
     {
-      "name": "Liga Argentina",
-      "slug": "liga-argentina",
-      "url": "leagues/liga-argentina.json",
+      "name": "Bundesliga",
+      "slug": "bundesliga",
+      "url": "leagues/bundesliga.json",
       "count": 407
     },
     {
-      "name": "Premier League",
-      "slug": "premier-league",
-      "url": "leagues/premier-league.json",
-      "count": 444
+      "name": "Championship (Inglaterra)",
+      "slug": "championship-inglaterra",
+      "url": "leagues/championship-inglaterra.json",
+      "count": 582
+    },
+    {
+      "name": "Eredivisie (Holanda)",
+      "slug": "eredivisie-holanda",
+      "url": "leagues/eredivisie-holanda.json",
+      "count": 422
+    },
+    {
+      "name": "J1 League (Japão)",
+      "slug": "j1-league-japao",
+      "url": "leagues/j1-league-japao.json",
+      "count": 544
     },
     {
       "name": "La Liga",
@@ -34,22 +52,94 @@
       "count": 469
     },
     {
-      "name": "Serie A (Itália)",
-      "slug": "serie-a-italia",
-      "url": "leagues/serie-a-italia.json",
-      "count": 481
+      "name": "Liga Argentina",
+      "slug": "liga-argentina",
+      "url": "leagues/liga-argentina.json",
+      "count": 407
     },
     {
-      "name": "Bundesliga",
-      "slug": "bundesliga",
-      "url": "leagues/bundesliga.json",
-      "count": 407
+      "name": "Liga BetPlay (Colômbia)",
+      "slug": "liga-betplay-colombia",
+      "url": "leagues/liga-betplay-colombia.json",
+      "count": 442
+    },
+    {
+      "name": "Liga MX (México)",
+      "slug": "liga-mx-mexico",
+      "url": "leagues/liga-mx-mexico.json",
+      "count": 433
+    },
+    {
+      "name": "Liga Portugal",
+      "slug": "liga-portugal",
+      "url": "leagues/liga-portugal.json",
+      "count": 423
     },
     {
       "name": "Ligue 1",
       "slug": "ligue-1",
       "url": "leagues/ligue-1.json",
       "count": 409
+    },
+    {
+      "name": "MLS (EUA)",
+      "slug": "mls-eua",
+      "url": "leagues/mls-eua.json",
+      "count": 747
+    },
+    {
+      "name": "Premier Division (África do Sul)",
+      "slug": "premier-division-africa-do-sul",
+      "url": "leagues/premier-division-africa-do-sul.json",
+      "count": 420
+    },
+    {
+      "name": "Premier League",
+      "slug": "premier-league",
+      "url": "leagues/premier-league.json",
+      "count": 444
+    },
+    {
+      "name": "Premiership (Escócia)",
+      "slug": "premiership-escocia",
+      "url": "leagues/premiership-escocia.json",
+      "count": 292
+    },
+    {
+      "name": "Primera División (Chile)",
+      "slug": "primera-division-chile",
+      "url": "leagues/primera-division-chile.json",
+      "count": 412
+    },
+    {
+      "name": "Pro League (Bélgica)",
+      "slug": "pro-league-belgica",
+      "url": "leagues/pro-league-belgica.json",
+      "count": 407
+    },
+    {
+      "name": "Saudi Pro League",
+      "slug": "saudi-pro-league",
+      "url": "leagues/saudi-pro-league.json",
+      "count": 424
+    },
+    {
+      "name": "Serie A (Itália)",
+      "slug": "serie-a-italia",
+      "url": "leagues/serie-a-italia.json",
+      "count": 481
+    },
+    {
+      "name": "Super League (China)",
+      "slug": "super-league-china",
+      "url": "leagues/super-league-china.json",
+      "count": 393
+    },
+    {
+      "name": "Süper Lig (Turquia)",
+      "slug": "super-lig-turquia",
+      "url": "leagues/super-lig-turquia.json",
+      "count": 403
     }
   ]
 }

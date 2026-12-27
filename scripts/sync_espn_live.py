@@ -24,14 +24,34 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT_DIR = os.path.join(ROOT, "public", "data")
 
 LEAGUES = [
+    # América do Sul
     {"code": "bra.1", "name": "Brasileirão Série A", "season": "2026", "label": "2026"},
     {"code": "bra.2", "name": "Brasileirão Série B", "season": "2026", "label": "2026"},
     {"code": "arg.1", "name": "Liga Argentina", "season": "2026", "label": "2026"},
+    {"code": "col.1", "name": "Liga BetPlay (Colômbia)", "season": "2026", "label": "2026"},
+    {"code": "chi.1", "name": "Primera División (Chile)", "season": "2026", "label": "2026"},
+    # América do Norte
+    {"code": "usa.1", "name": "MLS (EUA)", "season": "2026", "label": "2026"},
+    {"code": "mex.1", "name": "Liga MX (México)", "season": "2026", "label": "2026/27"},
+    # Europa
     {"code": "eng.1", "name": "Premier League", "season": "2026", "label": "2026/27"},
     {"code": "esp.1", "name": "La Liga", "season": "2026", "label": "2026/27"},
     {"code": "ita.1", "name": "Serie A (Itália)", "season": "2026", "label": "2026/27"},
     {"code": "ger.1", "name": "Bundesliga", "season": "2026", "label": "2026/27"},
     {"code": "fra.1", "name": "Ligue 1", "season": "2026", "label": "2026/27"},
+    {"code": "por.1", "name": "Liga Portugal", "season": "2026", "label": "2026/27"},
+    {"code": "ned.1", "name": "Eredivisie (Holanda)", "season": "2026", "label": "2026/27"},
+    {"code": "bel.1", "name": "Pro League (Bélgica)", "season": "2026", "label": "2026/27"},
+    {"code": "tur.1", "name": "Süper Lig (Turquia)", "season": "2026", "label": "2026/27"},
+    {"code": "eng.2", "name": "Championship (Inglaterra)", "season": "2026", "label": "2026/27"},
+    {"code": "sco.1", "name": "Premiership (Escócia)", "season": "2026", "label": "2026/27"},
+    # Ásia & Oceania
+    {"code": "ksa.1", "name": "Saudi Pro League", "season": "2026", "label": "2026/27"},
+    {"code": "jpn.1", "name": "J1 League (Japão)", "season": "2026", "label": "2026"},
+    {"code": "chn.1", "name": "Super League (China)", "season": "2026", "label": "2026"},
+    {"code": "aus.1", "name": "A-League (Austrália)", "season": "2026", "label": "2026/27"},
+    # África
+    {"code": "rsa.1", "name": "Premier Division (África do Sul)", "season": "2026", "label": "2026/27"},
 ]
 
 NATION_PT = {
@@ -285,6 +305,7 @@ def sync_league(league_cfg, workers=24):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--leagues", help="Lista separada por vírgula de códigos (ex: bra.1,eng.1)")
+    parser.add_argument("--keep-existing", action="store_true", help="Mantém ligas já existentes no manifest.json ao sincronizar apenas novas")
     parser.add_argument("--push-supabase", action="store_true", help="Chama Edge Function sync-players após gerar JSONs")
     args = parser.parse_args()
 
@@ -296,30 +317,39 @@ def main():
     leagues_dir = os.path.join(OUT_DIR, "leagues")
     os.makedirs(leagues_dir, exist_ok=True)
 
-    # Limpa arquivos antigos de liga
-    for f in os.listdir(leagues_dir):
-        if f.endswith(".json"):
-            os.remove(os.path.join(leagues_dir, f))
-
-    manifest_leagues = []
-    total = 0
+    existing_map = {}
+    if args.keep_existing:
+        mpath = os.path.join(OUT_DIR, "manifest.json")
+        if os.path.exists(mpath):
+            try:
+                old = json.load(open(mpath, "r", encoding="utf-8"))
+                for item in old.get("leagues", []):
+                    existing_map[item["slug"]] = item
+            except Exception:
+                pass
+    else:
+        for f in os.listdir(leagues_dir):
+            if f.endswith(".json"):
+                os.remove(os.path.join(leagues_dir, f))
 
     for lcfg in selected:
         print(f"Sincronizando {lcfg['name']} ({lcfg['code']} - {lcfg['label']})...", flush=True)
-        players = sync_league(lcfg)
+        players = sync_league(lcfg, workers=36)
         print(f"  -> {len(players)} jogadores ativos carregados.", flush=True)
         if not players:
             continue
         slug = slugify(lcfg["name"])
         with open(os.path.join(leagues_dir, f"{slug}.json"), "w", encoding="utf-8") as fp:
             json.dump(players, fp, ensure_ascii=False)
-        manifest_leagues.append({
+        existing_map[slug] = {
             "name": lcfg["name"],
             "slug": slug,
             "url": f"leagues/{slug}.json",
             "count": len(players),
-        })
-        total += len(players)
+        }
+
+    manifest_leagues = sorted(existing_map.values(), key=lambda x: x["name"])
+    total = sum(x["count"] for x in manifest_leagues)
 
     manifest = {
         "updatedAt": datetime.now(timezone.utc).isoformat(),

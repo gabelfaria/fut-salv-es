@@ -117,38 +117,75 @@ function buildSupabaseHeaders(apiKey) {
 
 /**
  * Consulta a tabela `players` diretamente na REST API do Supabase (PostgREST)
- * Suporta filtros por liga e temporada para não baixar a base inteira sem necessidade.
+ * Suporta paginação automática (PostgREST limita 1.000 linhas por página) e filtros por liga/temporada.
  */
-export async function loadFromSupabase({ url, anonKey, table = 'players', liga = 'Todas', temporada = 'Todas', limit = 5000 }) {
+export async function loadFromSupabase({ url, anonKey, table = 'players', liga = 'Todas', temporada = 'Todas', limit = 3000 }) {
   const base = url.replace(/\/+$/, '')
-  const params = new URLSearchParams()
-  params.set('select', '*')
-  params.set('limit', String(limit))
-  params.set('order', 'minutos.desc')
+  const pageSize = 1000
+  const maxPages = liga && liga !== 'Todas' ? 2 : Math.ceil(limit / pageSize)
 
-  if (liga && liga !== 'Todas') params.set('liga', `eq.${liga}`)
-  if (temporada && temporada !== 'Todas') params.set('temporada', `eq.${temporada}`)
+  async function fetchPage(pageIdx) {
+    const params = new URLSearchParams()
+    params.set('select', '*')
+    params.set('order', 'minutos.desc')
+    if (liga && liga !== 'Todas') params.set('liga', `eq.${liga}`)
+    if (temporada && temporada !== 'Todas') params.set('temporada', `eq.${temporada}`)
 
-  const endpoint = `${base}/rest/v1/${table}?${params.toString()}`
-  const res = await fetch(endpoint, {
-    headers: buildSupabaseHeaders(anonKey),
-  })
+    const from = pageIdx * pageSize
+    const to = from + pageSize - 1
+    const endpoint = `${base}/rest/v1/${table}?${params.toString()}`
+    const res = await fetch(endpoint, {
+      headers: {
+        ...buildSupabaseHeaders(anonKey),
+        Range: `${from}-${to}`,
+      },
+    })
 
-  if (!res.ok) {
-    const text = await res.text().catch(() => '')
-    throw new Error(`Erro Supabase (${res.status}): ${text || res.statusText}`)
+    if (!res.ok && res.status !== 206) {
+      if (res.status === 416) return [] // Range Not Satisfiable (acabaram as linhas)
+      const text = await res.text().catch(() => '')
+      throw new Error(`Erro Supabase (${res.status}): ${text || res.statusText}`)
+    }
+    const rows = await res.json()
+    return Array.isArray(rows) ? rows : []
   }
 
-  const rows = await res.json()
-  return (Array.isArray(rows) ? rows : []).map((r, i) => normalizePlayerRecord(r, i, 'sb'))
+  const allRows = []
+  for (let p = 0; p < maxPages; p++) {
+    const chunk = await fetchPage(p)
+    allRows.push(...chunk)
+    if (chunk.length < pageSize) break
+  }
+
+  return allRows.map((r, i) => normalizePlayerRecord(r, i, 'sb'))
 }
 
 /**
- * Busca a lista distinta de ligas e temporadas no Supabase (leve)
+ * Busca a lista distinta de ligas e temporadas no Supabase via RPC (instantâneo, mesmo com 10k+ linhas)
  */
 export async function fetchSupabaseFacets({ url, anonKey, table = 'players' }) {
   const base = url.replace(/\/+$/, '')
-  const endpoint = `${base}/rest/v1/${table}?select=liga,temporada&limit=10000`
+  try {
+    const rpcRes = await fetch(`${base}/rest/v1/rpc/get_player_facets`, {
+      method: 'POST',
+      headers: {
+        ...buildSupabaseHeaders(anonKey),
+        'Content-Type': 'application/json',
+      },
+      body: '{}',
+    })
+    if (rpcRes.ok) {
+      const data = await rpcRes.json()
+      if (data && Array.isArray(data.leagues)) {
+        return {
+          leagues: data.leagues.filter(Boolean),
+          seasons: (data.seasons || []).map(String).filter(Boolean),
+        }
+      }
+    }
+  } catch {}
+
+  const endpoint = `${base}/rest/v1/${table}?select=liga,temporada&limit=1000`
   const res = await fetch(endpoint, {
     headers: buildSupabaseHeaders(anonKey),
   })
