@@ -38,80 +38,112 @@ export function getPercentileColor(pct) {
 }
 
 /**
- * Coeficiente de força competitiva por liga (inspirado no Opta Power Rankings).
- * Evita que um destaque de 2ª/3ª divisão tenha Overall maior que um craque de Premier League / Champions.
- * [baseFloor, ceiling] define a faixa realista de Overall (0-99) naquela competição.
+ * Fator de dificuldade competitiva da liga (ajuste suave em pontos de Overall, SEM teto máximo).
+ * A técnica e produção real do jogador comandam a nota: um fora de série em qualquer liga
+ * pode atingir 90+ OVR, enquanto a dificuldade dos adversários dá um ajuste justo de contexto.
  */
-export const LEAGUE_STRENGTH = {
-  // Tier 1A — Elite Mundial
-  'Premier League': [67, 95],
-  'UEFA Champions League': [68, 95],
-  'La Liga': [66, 94],
+export const LEAGUE_DIFFICULTY_DELTA = {
+  // Elite Mundial (+4)
+  'Premier League': 4,
+  'UEFA Champions League': 4,
+  'La Liga': 3.5,
 
-  // Tier 1B — Top 5 Europa
-  'Serie A (Itália)': [65, 92],
-  'Bundesliga': [65, 92],
-  'Ligue 1': [64, 91],
-  'UEFA Europa League': [64, 90],
+  // Top 5 Europa (+2.5 a +3)
+  'Serie A (Itália)': 3,
+  'Bundesliga': 3,
+  'Ligue 1': 2,
+  'UEFA Europa League': 2,
 
-  // Tier 2A — Fortes Europa & América do Sul
-  'Brasileirão Série A': [62, 86],
-  'Copa Libertadores': [62, 86],
-  'Liga Portugal': [62, 86],
-  'Eredivisie (Holanda)': [62, 86],
-  'UEFA Conference League': [61, 85],
+  // Ligas Fortes — Referência neutra (0 a +1)
+  'Brasileirão Série A': 0.5,
+  'Copa Libertadores': 0.5,
+  'Liga Portugal': 0.5,
+  'Eredivisie (Holanda)': 0.5,
+  'UEFA Conference League': 0,
 
-  // Tier 2B — Competitivas
-  'Championship (Inglaterra)': [60, 82],
-  'Pro League (Bélgica)': [60, 82],
-  'Süper Lig (Turquia)': [60, 82],
-  'Liga Argentina': [60, 82],
-  'Liga MX (México)': [59, 81],
-  'MLS (EUA)': [59, 81],
-  'Saudi Pro League': [59, 82],
-  'Copa Sul-Americana': [59, 81],
-  'CONCACAF Champions Cup': [58, 80],
-  'AFC Champions League': [58, 80],
+  // Competitivas (-1 a -1.5)
+  'Championship (Inglaterra)': -1,
+  'Pro League (Bélgica)': -1,
+  'Süper Lig (Turquia)': -1,
+  'Liga Argentina': -1,
+  'Liga MX (México)': -1.5,
+  'MLS (EUA)': -1.5,
+  'Saudi Pro League': -1,
+  'Copa Sul-Americana': -1.5,
+  'CONCACAF Champions Cup': -2,
+  'AFC Champions League': -2,
 
-  // Tier 3A — Intermediárias / 2ªs Top Europa
-  '2. Bundesliga (Alemanha)': [57, 78],
-  'La Liga 2 (Espanha)': [57, 78],
-  'Serie B (Itália)': [57, 78],
-  'Ligue 2 (França)': [56, 77],
-  'J1 League (Japão)': [57, 78],
-  'Premiership (Escócia)': [57, 78],
-  'Bundesliga (Áustria)': [57, 78],
-  'Super League (Grécia)': [57, 78],
-  'Superliga (Dinamarca)': [57, 78],
-  'Eliteserien (Noruega)': [56, 77],
-  'Allsvenskan (Suécia)': [56, 77],
-  'Premier League (Rússia)': [57, 78],
-  'Liga BetPlay (Colômbia)': [56, 77],
-  'Campeonato Paulista': [56, 78],
-  'Campeonato Carioca': [56, 78],
+  // Intermediárias / 2ªs Top (-2.5 a -3.5)
+  '2. Bundesliga (Alemanha)': -2.5,
+  'La Liga 2 (Espanha)': -2.5,
+  'Serie B (Itália)': -2.5,
+  'Ligue 2 (França)': -3,
+  'J1 League (Japão)': -2.5,
+  'Premiership (Escócia)': -2.5,
+  'Bundesliga (Áustria)': -2.5,
+  'Super League (Grécia)': -2.5,
+  'Superliga (Dinamarca)': -2.5,
+  'Eliteserien (Noruega)': -3,
+  'Allsvenskan (Suécia)': -3,
+  'Premier League (Rússia)': -2.5,
+  'Liga BetPlay (Colômbia)': -3,
+  'Campeonato Paulista': -2.5,
+  'Campeonato Carioca': -2.5,
 
-  // Tier 3B — Série B Brasil / Américas / Ásia / África
-  'Brasileirão Série B': [54, 75],
-  'Primera División (Chile)': [55, 76],
-  'LigaPro (Equador)': [55, 76],
-  'Liga 1 (Peru)': [54, 75],
-  'Primera División (Paraguai)': [54, 75],
-  'Eerste Divisie (Holanda)': [54, 74],
-  'League One (Inglaterra)': [54, 74],
-  'Super League (China)': [54, 74],
-  'A-League (Austrália)': [54, 74],
-  'Premier Division (África do Sul)': [54, 74],
-  'Primera Nacional (Argentina)': [53, 73],
-  'USL Championship (EUA)': [53, 73],
+  // Série B Brasil / Ligas Regionais (-4)
+  'Brasileirão Série B': -4,
+  'Primera División (Chile)': -3.5,
+  'LigaPro (Equador)': -3.5,
+  'Liga 1 (Peru)': -4,
+  'Primera División (Paraguai)': -4,
+  'Eerste Divisie (Holanda)': -4,
+  'League One (Inglaterra)': -4,
+  'Super League (China)': -4,
+  'A-League (Austrália)': -4,
+  'Premier Division (África do Sul)': -4,
+  'Primera Nacional (Argentina)': -4.5,
+  'USL Championship (EUA)': -4.5,
 
-  // Tier 4 — 3ª/4ª divisões e emergentes
-  'League Two (Inglaterra)': [51, 70],
-  'Championship (Escócia)': [51, 70],
-  'Indian Super League': [51, 70],
+  // 3ª/4ª divisões (-5.5)
+  'League Two (Inglaterra)': -5.5,
+  'Championship (Escócia)': -5.5,
+  'Indian Super League': -5.5,
 }
 
-export function getLeagueBounds(liga) {
-  return LEAGUE_STRENGTH[liga] || [56, 78]
+export function getLeagueDifficultyDelta(liga) {
+  return LEAGUE_DIFFICULTY_DELTA[liga] ?? -2
+}
+
+/**
+ * Benchmarks técnicos absolutos (por 90' ou %) para avaliar qualidade técnica real
+ * independentemente de qual liga o jogador atua.
+ */
+const TECH_BENCHMARKS = {
+  gols: 0.75,
+  xg: 0.65,
+  finalizacoesNoAlvo: 1.8,
+  toquesNaArea: 7.0,
+  conversaoPct: 24,
+  assistencias: 0.35,
+  xa: 0.32,
+  chancesCriadas: 2.8,
+  passesProgressivos: 9.0,
+  acertoPassePct: 90,
+  cruzamentosCertos: 1.8,
+  driblesCertos: 3.5,
+  conducoesProgressivas: 5.5,
+  acoesOfensivas: 4.5,
+  desarmes: 3.2,
+  interceptacoes: 2.0,
+  duelosAereosPct: 68,
+  pressoes: 11.0,
+  recuperacoes: 6.5,
+  bloqueios: 1.4,
+  rebatidas: 5.0,
+  defesasTotais: 4.0,
+  defesasDificeis: 1.5,
+  golsEvitados: 0.25,
+  aproveitamentoDefesaPct: 80,
 }
 
 /**
@@ -234,25 +266,33 @@ export function computePlayerStats(allPlayers, { mode = 'per90', scope = 'global
       percentiles[m.key] = computePercentileRank(val, metricArrays?.[m.key] || [val], Boolean(m.invert))
     }
 
-    // Cálculo do Overall (0 a 99) ponderado pelos pesos da posição + força da liga + confiabilidade de minutos
+    // Cálculo do Overall (0 a 99):
+    // 55% produção técnica absoluta (por 90') + 45% percentil na posição,
+    // com confiabilidade de minutos e ajuste suave de dificuldade da liga (SEM teto máximo).
     const weights = OVERALL_WEIGHTS[p.posicao] || OVERALL_WEIGHTS.MEI
-    let weightedSum = 0
+    let pctSum = 0
+    let techSum = 0
     let weightTotal = 0
     for (const [mKey, w] of Object.entries(weights)) {
-      weightedSum += (percentiles[mKey] ?? 50) * w
+      pctSum += (percentiles[mKey] ?? 50) * w
+      const per90Val = getMetricValue(p, mKey, 'per90')
+      const bench = TECH_BENCHMARKS[mKey]
+      const techNorm = bench ? Math.max(0, Math.min(115, (per90Val / bench) * 100)) : (percentiles[mKey] ?? 50)
+      techSum += techNorm * w
       weightTotal += w
     }
-    const rawScore = weightTotal > 0 ? weightedSum / weightTotal : 50
+    const pctScore = weightTotal > 0 ? pctSum / weightTotal : 50
+    const techScore = weightTotal > 0 ? techSum / weightTotal : 50
+    const combined = techScore * 0.55 + pctScore * 0.45
 
-    // Encolhimento bayesiano para amostras pequenas (< 900 min puxa suavemente em direção à média 50)
+    // Confiabilidade por minutos jogados (< 800 min puxa suavemente em direção à média)
     const mins = Number(p.minutos || 0)
-    const reliability = Math.min(1, mins / 900)
-    const adjustedScore = rawScore * reliability + 50 * (1 - reliability)
+    const reliability = Math.min(1, mins / 800)
+    const reliableScore = combined * reliability + 50 * (1 - reliability)
 
-    // Mapeia o desempenho (0..100) para a faixa realista da liga [floor, ceiling]
-    const [floor, ceiling] = getLeagueBounds(p.liga)
-    const normalized = Math.max(0, Math.min(1, adjustedScore / 100))
-    const overall = Math.round(Math.max(48, Math.min(99, floor + normalized * (ceiling - floor))))
+    // Ajuste de dificuldade da liga (sem travar potencial máximo!)
+    const diffDelta = getLeagueDifficultyDelta(p.liga)
+    const overall = Math.round(Math.max(45, Math.min(99, 52 + reliableScore * 0.40 + diffDelta)))
 
     return {
       ...p,
