@@ -9,7 +9,9 @@ import {
   loadFromDirectJsonUrl,
   loadFromSupabase,
   saveDataSourceConfig,
+  searchPlayersInSupabase,
 } from './services/dataSource.js'
+import { normalizeText } from './utils/statsEngine.js'
 import Layout from './components/Layout.jsx'
 import ImportModal from './components/ImportModal.jsx'
 import HomePage from './pages/HomePage.jsx'
@@ -35,6 +37,7 @@ export default function App() {
   const [dataSourceConfig, setDataSourceConfig] = useState(() => getInitialDataSourceConfig())
   const [remoteLeagues, setRemoteLeagues] = useState([])
   const [remoteSeasons, setRemoteSeasons] = useState([])
+  const [dbTotalCount, setDbTotalCount] = useState(0)
   const [loadingData, setLoadingData] = useState(false)
   const [sourceLabel, setSourceLabel] = useState('CDN por Liga')
 
@@ -107,6 +110,7 @@ export default function App() {
         setRawPlayers(players)
         if (facets.leagues.length) setRemoteLeagues(facets.leagues)
         if (facets.seasons.length) setRemoteSeasons(facets.seasons)
+        if (facets.total) setDbTotalCount(facets.total)
         setSourceLabel('Supabase')
         return players.length
       }
@@ -243,6 +247,27 @@ export default function App() {
     return count
   }
 
+  const handleGlobalSearch = useCallback(async (query) => {
+    if (dataSourceConfig?.type === 'supabase' && dataSourceConfig.supabaseUrl && dataSourceConfig.supabaseKey) {
+      return searchPlayersInSupabase({
+        url: dataSourceConfig.supabaseUrl,
+        anonKey: dataSourceConfig.supabaseKey,
+        table: dataSourceConfig.supabaseTable || 'players',
+        query,
+        limit: 25,
+      })
+    }
+    const q = normalizeText(query)
+    return allPlayers.filter((p) => normalizeText(`${p.nome} ${p.time} ${p.liga}`).includes(q)).slice(0, 25)
+  }, [dataSourceConfig, allPlayers])
+
+  function handlePickGlobalPlayer(player) {
+    setRawPlayers((prev) => (prev.some((x) => x.id === player.id) ? prev : [player, ...prev]))
+    setFilters((prev) => ({ ...prev, liga: player.liga, minFilter: 'all' }))
+    setSelectedPlayerId(player.id)
+    setActiveTab('home')
+  }
+
   return (
     <Layout
       activeTab={activeTab}
@@ -256,9 +281,12 @@ export default function App() {
       onOpenImport={() => setImportOpen(true)}
       totalFiltered={enrichedPlayers.length}
       totalAll={allPlayers.length}
+      dbTotalCount={dbTotalCount}
       guestCount={guestPlayers.length}
       sourceLabel={sourceLabel}
       loadingData={loadingData}
+      onGlobalSearch={handleGlobalSearch}
+      onPickGlobalPlayer={handlePickGlobalPlayer}
     >
       {activeTab === 'home' && (
         <HomePage

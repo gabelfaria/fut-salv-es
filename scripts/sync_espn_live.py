@@ -27,13 +27,20 @@ LEAGUES = [
     # América do Sul
     {"code": "bra.1", "name": "Brasileirão Série A", "season": "2026", "label": "2026"},
     {"code": "bra.2", "name": "Brasileirão Série B", "season": "2026", "label": "2026"},
+    {"code": "bra.camp.paulista", "name": "Campeonato Paulista", "season": "2026", "label": "2026"},
+    {"code": "bra.camp.carioca", "name": "Campeonato Carioca", "season": "2026", "label": "2026"},
     {"code": "arg.1", "name": "Liga Argentina", "season": "2026", "label": "2026"},
+    {"code": "arg.2", "name": "Primera Nacional (Argentina)", "season": "2026", "label": "2026"},
     {"code": "col.1", "name": "Liga BetPlay (Colômbia)", "season": "2026", "label": "2026"},
     {"code": "chi.1", "name": "Primera División (Chile)", "season": "2026", "label": "2026"},
+    {"code": "ecu.1", "name": "LigaPro (Equador)", "season": "2026", "label": "2026"},
+    {"code": "per.1", "name": "Liga 1 (Peru)", "season": "2026", "label": "2026"},
+    {"code": "par.1", "name": "Primera División (Paraguai)", "season": "2026", "label": "2026"},
     # América do Norte
     {"code": "usa.1", "name": "MLS (EUA)", "season": "2026", "label": "2026"},
+    {"code": "usa.usl.1", "name": "USL Championship (EUA)", "season": "2026", "label": "2026"},
     {"code": "mex.1", "name": "Liga MX (México)", "season": "2026", "label": "2026/27"},
-    # Europa
+    # Europa - 1ªs Divisões
     {"code": "eng.1", "name": "Premier League", "season": "2026", "label": "2026/27"},
     {"code": "esp.1", "name": "La Liga", "season": "2026", "label": "2026/27"},
     {"code": "ita.1", "name": "Serie A (Itália)", "season": "2026", "label": "2026/27"},
@@ -43,15 +50,39 @@ LEAGUES = [
     {"code": "ned.1", "name": "Eredivisie (Holanda)", "season": "2026", "label": "2026/27"},
     {"code": "bel.1", "name": "Pro League (Bélgica)", "season": "2026", "label": "2026/27"},
     {"code": "tur.1", "name": "Süper Lig (Turquia)", "season": "2026", "label": "2026/27"},
-    {"code": "eng.2", "name": "Championship (Inglaterra)", "season": "2026", "label": "2026/27"},
     {"code": "sco.1", "name": "Premiership (Escócia)", "season": "2026", "label": "2026/27"},
+    {"code": "aut.1", "name": "Bundesliga (Áustria)", "season": "2026", "label": "2026/27"},
+    {"code": "gre.1", "name": "Super League (Grécia)", "season": "2026", "label": "2026/27"},
+    {"code": "den.1", "name": "Superliga (Dinamarca)", "season": "2026", "label": "2026/27"},
+    {"code": "nor.1", "name": "Eliteserien (Noruega)", "season": "2026", "label": "2026"},
+    {"code": "swe.1", "name": "Allsvenskan (Suécia)", "season": "2026", "label": "2026"},
+    {"code": "rus.1", "name": "Premier League (Rússia)", "season": "2026", "label": "2026/27"},
+    # Europa - 2ªs e 3ªs Divisões
+    {"code": "eng.2", "name": "Championship (Inglaterra)", "season": "2026", "label": "2026/27"},
+    {"code": "eng.3", "name": "League One (Inglaterra)", "season": "2026", "label": "2026/27"},
+    {"code": "eng.4", "name": "League Two (Inglaterra)", "season": "2026", "label": "2026/27"},
+    {"code": "esp.2", "name": "La Liga 2 (Espanha)", "season": "2026", "label": "2026/27"},
+    {"code": "ita.2", "name": "Serie B (Itália)", "season": "2026", "label": "2026/27"},
+    {"code": "ger.2", "name": "2. Bundesliga (Alemanha)", "season": "2026", "label": "2026/27"},
+    {"code": "fra.2", "name": "Ligue 2 (França)", "season": "2026", "label": "2026/27"},
+    {"code": "ned.2", "name": "Eerste Divisie (Holanda)", "season": "2026", "label": "2026/27"},
+    {"code": "sco.2", "name": "Championship (Escócia)", "season": "2026", "label": "2026/27"},
     # Ásia & Oceania
     {"code": "ksa.1", "name": "Saudi Pro League", "season": "2026", "label": "2026/27"},
     {"code": "jpn.1", "name": "J1 League (Japão)", "season": "2026", "label": "2026"},
     {"code": "chn.1", "name": "Super League (China)", "season": "2026", "label": "2026"},
     {"code": "aus.1", "name": "A-League (Austrália)", "season": "2026", "label": "2026/27"},
+    {"code": "ind.1", "name": "Indian Super League", "season": "2026", "label": "2026/27"},
     # África
     {"code": "rsa.1", "name": "Premier Division (África do Sul)", "season": "2026", "label": "2026/27"},
+    # Copas Continentais
+    {"code": "uefa.champions", "name": "UEFA Champions League", "season": "2026", "label": "2026/27"},
+    {"code": "uefa.europa", "name": "UEFA Europa League", "season": "2026", "label": "2026/27"},
+    {"code": "uefa.europa.conf", "name": "UEFA Conference League", "season": "2026", "label": "2026/27"},
+    {"code": "conmebol.libertadores", "name": "Copa Libertadores", "season": "2026", "label": "2026"},
+    {"code": "conmebol.sudamericana", "name": "Copa Sul-Americana", "season": "2026", "label": "2026"},
+    {"code": "concacaf.champions", "name": "CONCACAF Champions Cup", "season": "2026", "label": "2026"},
+    {"code": "afc.champions", "name": "AFC Champions League", "season": "2026", "label": "2026/27"},
 ]
 
 NATION_PT = {

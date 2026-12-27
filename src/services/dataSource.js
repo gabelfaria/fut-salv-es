@@ -180,6 +180,7 @@ export async function fetchSupabaseFacets({ url, anonKey, table = 'players' }) {
         return {
           leagues: data.leagues.filter(Boolean),
           seasons: (data.seasons || []).map(String).filter(Boolean),
+          total: Number(data.total || 0),
         }
       }
     }
@@ -193,7 +194,29 @@ export async function fetchSupabaseFacets({ url, anonKey, table = 'players' }) {
   const rows = await res.json()
   const leagues = Array.from(new Set(rows.map((r) => r.liga).filter(Boolean))).sort()
   const seasons = Array.from(new Set(rows.map((r) => String(r.temporada)).filter(Boolean))).sort().reverse()
-  return { leagues, seasons }
+  return { leagues, seasons, total: rows.length }
+}
+
+/**
+ * Busca global instantânea estilo Transfermarkt direto no Supabase (em todos os 20k+ jogadores)
+ */
+export async function searchPlayersInSupabase({ url, anonKey, table = 'players', query, limit = 25 }) {
+  const clean = String(query || '').trim()
+  if (clean.length < 2) return []
+  const base = url.replace(/\/+$/, '')
+  const safe = clean.replace(/[,()*]/g, '')
+  const params = new URLSearchParams()
+  params.set('select', '*')
+  params.set('or', `(nome.ilike.*${safe}*,time.ilike.*${safe}*,liga.ilike.*${safe}*)`)
+  params.set('order', 'minutos.desc')
+  params.set('limit', String(limit))
+
+  const res = await fetch(`${base}/rest/v1/${table}?${params.toString()}`, {
+    headers: buildSupabaseHeaders(anonKey),
+  })
+  if (!res.ok) return []
+  const rows = await res.json()
+  return (Array.isArray(rows) ? rows : []).map((r, i) => normalizePlayerRecord(r, i, 'sb'))
 }
 
 /**
