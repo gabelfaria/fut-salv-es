@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview",
-    "data:split": "node scripts/split_dataset.mjs"
+    "preview": "npm run build && wrangler dev",
+    "data:split": "node scripts/split_dataset.mjs",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "html-to-image": "^1.11.13",
@@ -18,9 +19,11 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.1",
     "@tailwindcss/vite": "^4.1.7",
     "@vitejs/plugin-react": "^4.4.1",
     "tailwindcss": "^4.1.7",
-    "vite": "^6.3.5"
+    "vite": "^6.3.5",
+    "wrangler": "^4.177.0"
   }
 }
