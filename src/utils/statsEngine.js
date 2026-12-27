@@ -38,6 +38,83 @@ export function getPercentileColor(pct) {
 }
 
 /**
+ * Coeficiente de força competitiva por liga (inspirado no Opta Power Rankings).
+ * Evita que um destaque de 2ª/3ª divisão tenha Overall maior que um craque de Premier League / Champions.
+ * [baseFloor, ceiling] define a faixa realista de Overall (0-99) naquela competição.
+ */
+export const LEAGUE_STRENGTH = {
+  // Tier 1A — Elite Mundial
+  'Premier League': [67, 95],
+  'UEFA Champions League': [68, 95],
+  'La Liga': [66, 94],
+
+  // Tier 1B — Top 5 Europa
+  'Serie A (Itália)': [65, 92],
+  'Bundesliga': [65, 92],
+  'Ligue 1': [64, 91],
+  'UEFA Europa League': [64, 90],
+
+  // Tier 2A — Fortes Europa & América do Sul
+  'Brasileirão Série A': [62, 86],
+  'Copa Libertadores': [62, 86],
+  'Liga Portugal': [62, 86],
+  'Eredivisie (Holanda)': [62, 86],
+  'UEFA Conference League': [61, 85],
+
+  // Tier 2B — Competitivas
+  'Championship (Inglaterra)': [60, 82],
+  'Pro League (Bélgica)': [60, 82],
+  'Süper Lig (Turquia)': [60, 82],
+  'Liga Argentina': [60, 82],
+  'Liga MX (México)': [59, 81],
+  'MLS (EUA)': [59, 81],
+  'Saudi Pro League': [59, 82],
+  'Copa Sul-Americana': [59, 81],
+  'CONCACAF Champions Cup': [58, 80],
+  'AFC Champions League': [58, 80],
+
+  // Tier 3A — Intermediárias / 2ªs Top Europa
+  '2. Bundesliga (Alemanha)': [57, 78],
+  'La Liga 2 (Espanha)': [57, 78],
+  'Serie B (Itália)': [57, 78],
+  'Ligue 2 (França)': [56, 77],
+  'J1 League (Japão)': [57, 78],
+  'Premiership (Escócia)': [57, 78],
+  'Bundesliga (Áustria)': [57, 78],
+  'Super League (Grécia)': [57, 78],
+  'Superliga (Dinamarca)': [57, 78],
+  'Eliteserien (Noruega)': [56, 77],
+  'Allsvenskan (Suécia)': [56, 77],
+  'Premier League (Rússia)': [57, 78],
+  'Liga BetPlay (Colômbia)': [56, 77],
+  'Campeonato Paulista': [56, 78],
+  'Campeonato Carioca': [56, 78],
+
+  // Tier 3B — Série B Brasil / Américas / Ásia / África
+  'Brasileirão Série B': [54, 75],
+  'Primera División (Chile)': [55, 76],
+  'LigaPro (Equador)': [55, 76],
+  'Liga 1 (Peru)': [54, 75],
+  'Primera División (Paraguai)': [54, 75],
+  'Eerste Divisie (Holanda)': [54, 74],
+  'League One (Inglaterra)': [54, 74],
+  'Super League (China)': [54, 74],
+  'A-League (Austrália)': [54, 74],
+  'Premier Division (África do Sul)': [54, 74],
+  'Primera Nacional (Argentina)': [53, 73],
+  'USL Championship (EUA)': [53, 73],
+
+  // Tier 4 — 3ª/4ª divisões e emergentes
+  'League Two (Inglaterra)': [51, 70],
+  'Championship (Escócia)': [51, 70],
+  'Indian Super League': [51, 70],
+}
+
+export function getLeagueBounds(liga) {
+  return LEAGUE_STRENGTH[liga] || [56, 78]
+}
+
+/**
  * Cor para o Overall (0–99)
  */
 export function getOverallStyle(ovr) {
@@ -157,7 +234,7 @@ export function computePlayerStats(allPlayers, { mode = 'per90', scope = 'global
       percentiles[m.key] = computePercentileRank(val, metricArrays?.[m.key] || [val], Boolean(m.invert))
     }
 
-    // Cálculo do Overall (0 a 99) ponderado pelos pesos da posição
+    // Cálculo do Overall (0 a 99) ponderado pelos pesos da posição + força da liga + confiabilidade de minutos
     const weights = OVERALL_WEIGHTS[p.posicao] || OVERALL_WEIGHTS.MEI
     let weightedSum = 0
     let weightTotal = 0
@@ -166,8 +243,16 @@ export function computePlayerStats(allPlayers, { mode = 'per90', scope = 'global
       weightTotal += w
     }
     const rawScore = weightTotal > 0 ? weightedSum / weightTotal : 50
-    // Escala realista de 62 a 96 (ou até 99 para extremos)
-    const overall = Math.round(Math.max(55, Math.min(99, 60 + rawScore * 0.37)))
+
+    // Encolhimento bayesiano para amostras pequenas (< 900 min puxa suavemente em direção à média 50)
+    const mins = Number(p.minutos || 0)
+    const reliability = Math.min(1, mins / 900)
+    const adjustedScore = rawScore * reliability + 50 * (1 - reliability)
+
+    // Mapeia o desempenho (0..100) para a faixa realista da liga [floor, ceiling]
+    const [floor, ceiling] = getLeagueBounds(p.liga)
+    const normalized = Math.max(0, Math.min(1, adjustedScore / 100))
+    const overall = Math.round(Math.max(48, Math.min(99, floor + normalized * (ceiling - floor))))
 
     return {
       ...p,
