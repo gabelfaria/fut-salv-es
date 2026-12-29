@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-28T19:50:57.908350+00:00",
+  "updatedAt": "2026-12-29T17:00:26.832245+00:00",
   "source": "ESPN Live Core API (Opta)",
-  "totalPlayers": 23687,
+  "totalPlayers": 23683,
   "leagues": [
     {
       "name": "2. Bundesliga (Alemanha)",
@@ -31,7 +31,7 @@
       "name": "Brasileirão Série A",
       "slug": "brasileirao-serie-a",
       "url": "leagues/brasileirao-serie-a.json",
-      "count": 546
+      "count": 545
     },
     {
       "name": "Brasileirão Série B",
@@ -133,7 +133,7 @@
       "name": "La Liga 2 (Espanha)",
       "slug": "la-liga-2-espanha",
       "url": "leagues/la-liga-2-espanha.json",
-      "count": 552
+      "count": 549
     },
     {
       "name": "League One (Inglaterra)",
@@ -163,19 +163,19 @@
       "name": "Liga BetPlay (Colômbia)",
       "slug": "liga-betplay-colombia",
       "url": "leagues/liga-betplay-colombia.json",
-      "count": 454
+      "count": 456
     },
     {
       "name": "Liga MX (México)",
       "slug": "liga-mx-mexico",
       "url": "leagues/liga-mx-mexico.json",
-      "count": 433
+      "count": 432
     },
     {
       "name": "Liga Portugal",
       "slug": "liga-portugal",
       "url": "leagues/liga-portugal.json",
-      "count": 424
+      "count": 426
     },
     {
       "name": "LigaPro (Equador)",
@@ -187,7 +187,7 @@
       "name": "Ligue 1",
       "slug": "ligue-1",
       "url": "leagues/ligue-1.json",
-      "count": 409
+      "count": 408
     },
     {
       "name": "Ligue 2 (França)",
@@ -199,7 +199,7 @@
       "name": "MLS (EUA)",
       "slug": "mls-eua",
       "url": "leagues/mls-eua.json",
-      "count": 731
+      "count": 734
     },
     {
       "name": "Premier Division (África do Sul)",
@@ -235,7 +235,7 @@
       "name": "Primera División (Paraguai)",
       "slug": "primera-division-paraguai",
       "url": "leagues/primera-division-paraguai.json",
-      "count": 269
+      "count": 267
     },
     {
       "name": "Primera Nacional (Argentina)",
@@ -247,7 +247,7 @@
       "name": "Pro League (Bélgica)",
       "slug": "pro-league-belgica",
       "url": "leagues/pro-league-belgica.json",
-      "count": 408
+      "count": 407
     },
     {
       "name": "Saudi Pro League",
@@ -265,7 +265,7 @@
       "name": "Serie B (Itália)",
       "slug": "serie-b-italia",
       "url": "leagues/serie-b-italia.json",
-      "count": 481
+      "count": 480
     },
     {
       "name": "Super League (China)",
@@ -289,7 +289,7 @@
       "name": "Süper Lig (Turquia)",
       "slug": "super-lig-turquia",
       "url": "leagues/super-lig-turquia.json",
-      "count": 403
+      "count": 402
     },
     {
       "name": "UEFA Champions League",
