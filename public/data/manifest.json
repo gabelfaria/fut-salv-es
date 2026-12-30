@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-29T17:00:26.832245+00:00",
+  "updatedAt": "2026-12-30T19:31:46.715311+00:00",
   "source": "ESPN Live Core API (Opta)",
-  "totalPlayers": 23683,
+  "totalPlayers": 23696,
   "leagues": [
     {
       "name": "2. Bundesliga (Alemanha)",
@@ -31,7 +31,7 @@
       "name": "Brasileirão Série A",
       "slug": "brasileirao-serie-a",
       "url": "leagues/brasileirao-serie-a.json",
-      "count": 545
+      "count": 543
     },
     {
       "name": "Brasileirão Série B",
@@ -61,13 +61,13 @@
       "name": "Campeonato Carioca",
       "slug": "campeonato-carioca",
       "url": "leagues/campeonato-carioca.json",
-      "count": 172
+      "count": 173
     },
     {
       "name": "Campeonato Paulista",
       "slug": "campeonato-paulista",
       "url": "leagues/campeonato-paulista.json",
-      "count": 252
+      "count": 253
     },
     {
       "name": "Championship (Escócia)",
@@ -79,7 +79,7 @@
       "name": "Championship (Inglaterra)",
       "slug": "championship-inglaterra",
       "url": "leagues/championship-inglaterra.json",
-      "count": 582
+      "count": 585
     },
     {
       "name": "Copa Libertadores",
@@ -139,13 +139,13 @@
       "name": "League One (Inglaterra)",
       "slug": "league-one-inglaterra",
       "url": "leagues/league-one-inglaterra.json",
-      "count": 558
+      "count": 563
     },
     {
       "name": "League Two (Inglaterra)",
       "slug": "league-two-inglaterra",
       "url": "leagues/league-two-inglaterra.json",
-      "count": 546
+      "count": 550
     },
     {
       "name": "Liga 1 (Peru)",
@@ -157,7 +157,7 @@
       "name": "Liga Argentina",
       "slug": "liga-argentina",
       "url": "leagues/liga-argentina.json",
-      "count": 412
+      "count": 417
     },
     {
       "name": "Liga BetPlay (Colômbia)",
@@ -181,13 +181,13 @@
       "name": "LigaPro (Equador)",
       "slug": "ligapro-equador",
       "url": "leagues/ligapro-equador.json",
-      "count": 416
+      "count": 415
     },
     {
       "name": "Ligue 1",
       "slug": "ligue-1",
       "url": "leagues/ligue-1.json",
-      "count": 408
+      "count": 409
     },
     {
       "name": "Ligue 2 (França)",
@@ -217,7 +217,7 @@
       "name": "Premier League (Rússia)",
       "slug": "premier-league-russia",
       "url": "leagues/premier-league-russia.json",
-      "count": 369
+      "count": 368
     },
     {
       "name": "Premiership (Escócia)",
@@ -235,13 +235,13 @@
       "name": "Primera División (Paraguai)",
       "slug": "primera-division-paraguai",
       "url": "leagues/primera-division-paraguai.json",
-      "count": 267
+      "count": 264
     },
     {
       "name": "Primera Nacional (Argentina)",
       "slug": "primera-nacional-argentina",
       "url": "leagues/primera-nacional-argentina.json",
-      "count": 921
+      "count": 920
     },
     {
       "name": "Pro League (Bélgica)",
@@ -289,7 +289,7 @@
       "name": "Süper Lig (Turquia)",
       "slug": "super-lig-turquia",
       "url": "leagues/super-lig-turquia.json",
-      "count": 402
+      "count": 403
     },
     {
       "name": "UEFA Champions League",
