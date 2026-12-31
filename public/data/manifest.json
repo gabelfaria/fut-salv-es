@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-30T19:31:46.715311+00:00",
+  "updatedAt": "2026-12-31T17:02:44.519479+00:00",
   "source": "ESPN Live Core API (Opta)",
-  "totalPlayers": 23696,
+  "totalPlayers": 23600,
   "leagues": [
     {
       "name": "2. Bundesliga (Alemanha)",
@@ -19,7 +19,7 @@
       "name": "AFC Champions League",
       "slug": "afc-champions-league",
       "url": "leagues/afc-champions-league.json",
-      "count": 661
+      "count": 660
     },
     {
       "name": "Allsvenskan (Suécia)",
@@ -67,7 +67,7 @@
       "name": "Campeonato Paulista",
       "slug": "campeonato-paulista",
       "url": "leagues/campeonato-paulista.json",
-      "count": 253
+      "count": 252
     },
     {
       "name": "Championship (Escócia)",
@@ -85,7 +85,7 @@
       "name": "Copa Libertadores",
       "slug": "copa-libertadores",
       "url": "leagues/copa-libertadores.json",
-      "count": 541
+      "count": 539
     },
     {
       "name": "Copa Sul-Americana",
@@ -121,7 +121,7 @@
       "name": "J1 League (Japão)",
       "slug": "j1-league-japao",
       "url": "leagues/j1-league-japao.json",
-      "count": 544
+      "count": 541
     },
     {
       "name": "La Liga",
@@ -139,37 +139,37 @@
       "name": "League One (Inglaterra)",
       "slug": "league-one-inglaterra",
       "url": "leagues/league-one-inglaterra.json",
-      "count": 563
+      "count": 560
     },
     {
       "name": "League Two (Inglaterra)",
       "slug": "league-two-inglaterra",
       "url": "leagues/league-two-inglaterra.json",
-      "count": 550
+      "count": 548
     },
     {
       "name": "Liga 1 (Peru)",
       "slug": "liga-1-peru",
       "url": "leagues/liga-1-peru.json",
-      "count": 413
+      "count": 397
     },
     {
       "name": "Liga Argentina",
       "slug": "liga-argentina",
       "url": "leagues/liga-argentina.json",
-      "count": 417
+      "count": 435
     },
     {
       "name": "Liga BetPlay (Colômbia)",
       "slug": "liga-betplay-colombia",
       "url": "leagues/liga-betplay-colombia.json",
-      "count": 456
+      "count": 468
     },
     {
       "name": "Liga MX (México)",
       "slug": "liga-mx-mexico",
       "url": "leagues/liga-mx-mexico.json",
-      "count": 432
+      "count": 417
     },
     {
       "name": "Liga Portugal",
@@ -181,13 +181,13 @@
       "name": "LigaPro (Equador)",
       "slug": "ligapro-equador",
       "url": "leagues/ligapro-equador.json",
-      "count": 415
+      "count": 383
     },
     {
       "name": "Ligue 1",
       "slug": "ligue-1",
       "url": "leagues/ligue-1.json",
-      "count": 409
+      "count": 408
     },
     {
       "name": "Ligue 2 (França)",
@@ -205,7 +205,7 @@
       "name": "Premier Division (África do Sul)",
       "slug": "premier-division-africa-do-sul",
       "url": "leagues/premier-division-africa-do-sul.json",
-      "count": 420
+      "count": 419
     },
     {
       "name": "Premier League",
@@ -217,13 +217,13 @@
       "name": "Premier League (Rússia)",
       "slug": "premier-league-russia",
       "url": "leagues/premier-league-russia.json",
-      "count": 368
+      "count": 367
     },
     {
       "name": "Premiership (Escócia)",
       "slug": "premiership-escocia",
       "url": "leagues/premiership-escocia.json",
-      "count": 292
+      "count": 293
     },
     {
       "name": "Primera División (Chile)",
@@ -241,7 +241,7 @@
       "name": "Primera Nacional (Argentina)",
       "slug": "primera-nacional-argentina",
       "url": "leagues/primera-nacional-argentina.json",
-      "count": 920
+      "count": 876
     },
     {
       "name": "Pro League (Bélgica)",
@@ -283,7 +283,7 @@
       "name": "Superliga (Dinamarca)",
       "slug": "superliga-dinamarca",
       "url": "leagues/superliga-dinamarca.json",
-      "count": 272
+      "count": 271
     },
     {
       "name": "Süper Lig (Turquia)",
@@ -295,19 +295,19 @@
       "name": "UEFA Champions League",
       "slug": "uefa-champions-league",
       "url": "leagues/uefa-champions-league.json",
-      "count": 721
+      "count": 720
     },
     {
       "name": "UEFA Conference League",
       "slug": "uefa-conference-league",
       "url": "leagues/uefa-conference-league.json",
-      "count": 718
+      "count": 716
     },
     {
       "name": "UEFA Europa League",
       "slug": "uefa-europa-league",
       "url": "leagues/uefa-europa-league.json",
-      "count": 740
+      "count": 739
     },
     {
       "name": "USL Championship (EUA)",
